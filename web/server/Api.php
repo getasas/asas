@@ -50,7 +50,8 @@ final class Api
     private readonly ?\Closure $now;
 
     /**
-     * @param  list<string>  $roots  folders open and save may touch (home, the kit, --allow folders)
+     * @param  list<string>  $roots  folders open and save may touch whatever their place (home, the kit, --allow folders); any other folder that may hold a project works too
+     * @param  list<string>  $never  folders nothing may be saved or created in (the kit's folder in a Composer install)
      * @param  string|null  $os  windows, mac or linux (default: this machine)
      * @param  string|null  $tempRoot  where the per-call temp folders go (default: the system temp folder)
      * @param  Runs|null  $runs  the run folders (default: Runs::defaultRoot(), made on the first run call)
@@ -67,9 +68,10 @@ final class Api
         ?Runs $runs = null,
         ?Recent $recent = null,
         ?callable $now = null,
+        array $never = [],
     ) {
         $this->kitRoot = realpath($kitRoot) ?: $kitRoot;
-        $this->paths = new PlanPaths($roots);
+        $this->paths = new PlanPaths($roots, null, $never);
         $this->os = $os ?? self::thisOs();
         $this->tempRoot = rtrim($tempRoot ?? sys_get_temp_dir(), '\\/');
         $this->runs = $runs;

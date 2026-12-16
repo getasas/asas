@@ -94,7 +94,7 @@ final class McpCommand extends Command
         };
         $tools = new Tools(
             new EngineBridge($app, $log),
-            new PlanPaths($roots),
+            new PlanPaths($roots, null, \Kit\KitInstall::protectedFolders($kitRoot), false),
             $roots !== [],
             new RunFolder($runsRoot, $kitRoot, $this->commandFor),
             new Runs($runsRoot),

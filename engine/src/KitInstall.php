@@ -35,6 +35,19 @@ final class KitInstall
         return self::gitDir($root) !== null ? self::GIT : self::COPY;
     }
 
+    /**
+     * The kit folders nothing may be saved or created in: the kit's own folder in a Composer install, which Composer
+     * replaces at every update (plans and projects, KitUi\PlanPaths). Empty for a git checkout or a plain copy.
+     *
+     * @return list<string>
+     */
+    public static function protectedFolders(?string $root = null): array
+    {
+        $root ??= Paths::kitRoot();
+
+        return self::isComposer($root) ? [$root] : [];
+    }
+
     public static function isComposer(?string $root = null): bool
     {
         return self::kind($root) === self::COMPOSER;

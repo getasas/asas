@@ -76,7 +76,7 @@ final class WizardCommand extends Command
     {
         $this
             ->addOption('plan', null, InputOption::VALUE_REQUIRED, 'Open this plan file at the start (for example one made from a BRD)')
-            ->addOption('allow', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Also allow plan files and project folders under this folder (repeatable); home and the kit folder are always allowed');
+            ->addOption('allow', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Also allow plan files and project folders under this folder, even a hidden one (repeatable). Any other folder that may hold a project works without it: not a drive root, system folder, hidden folder or AppData');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -139,7 +139,7 @@ final class WizardCommand extends Command
         }
 
         $cwd = $this->cwd ?? (string) getcwd();
-        $paths = new PlanPaths($this->roots($kitRoot, $input->getOption('allow')));
+        $paths = new PlanPaths($this->roots($kitRoot, $input->getOption('allow')), null, KitInstall::protectedFolders($kitRoot));
         $steps = new PlanSteps($io, new EngineCalls($this->getApplication() ?? new \Kit\Application()), $paths, $cwd);
         $plan = $input->getOption('plan');
         $session = $steps->start(is_string($plan) && $plan !== '' ? $this->absolute($plan, $cwd) : null);

@@ -1,13 +1,13 @@
 # Asas licence
 
-> **DRAFT. NOT YET READ BY A LAWYER.** This text says what the owner intends. It is not legal advice and it is not final. A lawyer must read it, and the owner must fill in the blanks marked **[OWNER TO FILL]**, before the first public release. Until then, treat it as a statement of intent, not as a contract.
+> **Not reviewed by a lawyer.** This text says what the owner intends. It is not legal advice.
 
 Asas is **free to use and its source is available**. It is not open source: the rules below limit selling and republishing it.
 
 The licence has two parts. Part 1 is about Asas itself. Part 2 is about the projects you create with it. Part 2 exists because a project made with Asas contains code that Asas wrote into it.
 
-**Owner (the licensor):** **[OWNER TO FILL: legal name of the person or company that owns Asas, and its country]**
-**Copyright:** **[OWNER TO FILL: year and name]**
+**Owner (the licensor):** one person, **[OWNER TO FILL: exact legal name, and country]**
+**Copyright:** 2026, the owner named above.
 
 ## Part 1: Asas itself
 
@@ -27,9 +27,11 @@ Asas means everything in this package: the `asas` command and its engine, the we
 
 Selling your work is allowed. A project you built, a service you gave a client, a course that teaches how to use Asas: all of these are yours to sell. The limit is selling or republishing the kit itself.
 
-**No warranty.** Asas is provided as it is, with no promise that it works, fits a purpose, or is free of errors. This is a beta. The money, tax and legal parts (payments, invoices, VAT, consent texts) were not tested against live services and are not legal or accounting advice: you are responsible for checking them before you rely on them. To the most that the law allows, the owner is not liable for any loss that comes from using Asas. **[OWNER TO FILL, WITH A LAWYER: limit of liability and the law and courts that apply]**
+**No warranty.** Asas is provided as it is, with no promise that it works, fits a purpose, or is free of errors. This is a beta. The money, tax and legal parts (payments, invoices, VAT, consent texts) were not tested against live services and are not legal or accounting advice: you are responsible for checking them before you rely on them. To the most that the law allows, the owner is not liable for any loss that comes from using Asas.
 
-**Changes to this licence.** A new version of Asas may come with a new licence. A copy you already have stays under the licence it came with. **[OWNER TO FILL, WITH A LAWYER: whether the owner may end this licence for someone who breaks it, and how]**
+**Changes to this licence.** A new version of Asas may come with a new licence. A copy you already have stays under the licence it came with.
+
+**Ending the licence.** If you sell, rent or license Asas, or publish it as your own product (the rules in Part 1), and you do not stop and undo it within 30 days of the owner telling you, your right to use Asas ends. A project you already made with Asas is not affected: Part 2 still applies to it.
 
 ## Part 2: the projects you create
 

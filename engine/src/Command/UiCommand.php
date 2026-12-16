@@ -36,7 +36,7 @@ final class UiCommand extends Command
         $this
             ->addOption('port', null, InputOption::VALUE_REQUIRED, 'Port on 127.0.0.1 (default: a free one)')
             ->addOption('no-open', null, InputOption::VALUE_NONE, 'Do not open the browser; only print the link')
-            ->addOption('allow', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Also allow plan files under this folder (repeatable)');
+            ->addOption('allow', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Also allow plan files and project folders under this folder, even a hidden one (repeatable). Any other folder that may hold a project works without it: not a drive root, system folder, hidden folder or AppData');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -404,7 +404,7 @@ final class UiCommand extends Command
     }
 
     /**
-     * The folders open and save may touch: home, the kit, then the --allow folders (realpath'd, no duplicates). A kit
+     * The folders open and save may touch whatever their place: home, the kit, then the --allow folders (realpath'd, no duplicates). A kit
      * installed by Composer is left out: Composer replaces its folder at every update, so nothing may be saved there.
      *
      * @param  list<string>  $allow
@@ -440,6 +440,8 @@ final class UiCommand extends Command
             'KIT_PROGRAM' => Program::name(),
             'KIT_UI_COMMAND' => Program::command(),
             'KIT_UI_ROOTS' => json_encode(array_values($roots), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+            // The kit's own folder in a Composer install: Composer replaces it at every update, so no plan or project goes there.
+            'KIT_UI_NEVER' => json_encode(KitInstall::protectedFolders($kitRoot), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
         ];
         if ($runsRoot !== null) {
             $settings['KIT_UI_RUNS'] = $runsRoot;

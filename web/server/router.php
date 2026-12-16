@@ -21,6 +21,7 @@ $token = getenv('KIT_UI_TOKEN');
 $port = (int) getenv('KIT_UI_PORT');
 $kitRoot = getenv('KIT_UI_KIT_ROOT') ?: dirname(__DIR__, 2);
 $roots = json_decode((string) getenv('KIT_UI_ROOTS'), true);
+$never = json_decode((string) (getenv('KIT_UI_NEVER') ?: '[]'), true);
 
 if (! is_string($token) || strlen($token) < 32 || $port < 1 || ! is_array($roots)) {
     http_response_code(500);
@@ -38,7 +39,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
     $body = (string) file_get_contents('php://input', false, null, 0, Guard::MAX_BODY + 1);
 }
 
-$api = new Api($kitRoot, array_values(array_filter($roots, 'is_string')), Api::homeFolder(), new Engine($kitRoot));
+$api = new Api($kitRoot, array_values(array_filter($roots, 'is_string')), Api::homeFolder(), new Engine($kitRoot), never: array_values(array_filter(is_array($never) ? $never : [], 'is_string')));
 $response = $api->http(new Guard($token, $port), $_SERVER, $_COOKIE, $body);
 
 http_response_code($response['status']);

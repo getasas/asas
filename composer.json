@@ -3,6 +3,12 @@
     "description": "Asas: start a Laravel API project from a plan, with modules, AI rules and git delivery.",
     "type": "library",
     "license": "proprietary",
+    "homepage": "https://github.com/getasas/asas",
+    "support": {
+        "issues": "https://github.com/getasas/asas/issues",
+        "source": "https://github.com/getasas/asas",
+        "security": "https://github.com/getasas/asas/security/policy"
+    },
     "keywords": ["laravel", "starter-kit", "scaffolding", "arabic", "api"],
     "bin": ["bin/asas"],
     "require": {

@@ -4,15 +4,15 @@ Asas is in beta. It runs on your machine and writes code into projects. A flaw i
 
 ## How to report
 
-> **[OWNER TO FILL]** The private contact is not set yet. Before the first public release, the owner puts here a private way to report: an email address for security reports, and the GitHub private vulnerability reporting link of the public repository (turn it on in the repository settings).
+Use GitHub private vulnerability reporting: open <https://github.com/getasas/asas/security/advisories/new> and describe the problem there. Only the owner can read it.
 
-Until that is filled, do not publish details of a problem anywhere public.
+There is no e-mail address for reports. Please do not publish details of a problem anywhere public until it is fixed.
 
 Please include: what you found, the Asas version (`asas --version`), your operating system and PHP version, and the steps to repeat it.
 
 ## What to expect
 
-**[OWNER TO FILL: how soon a report is answered.]** Asas has no paid support in the beta: a report is read and answered as time allows, with no promised date.
+Asas has no paid support in the beta: a report is read and answered as time allows, with no promised date.
 
 ## Versions covered
 

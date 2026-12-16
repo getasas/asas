@@ -9,8 +9,11 @@ require_once __DIR__.'/Guard.php';
 /**
  * Which files /api/open and /api/save may touch (web/README.md, "Which files open and save may touch").
  * A path must be an absolute .json path with no Windows traps (UNC, streams, device names, 8.3 short names); after
- * realpath (the file for open, its folder for save) it must be inside an allowed root, and below that root no part may
- * start with "." or be "AppData".
+ * realpath (the file for open, its folder for save) its folder must be one that may hold a project (lead, 2026-12-16:
+ * the plan follows the project folder rule: not a drive root, a system folder, a hidden or "$" part, AppData), or be
+ * inside an allowed root (home, a --allow folder) with no "." part or AppData below that root. A folder in $never (the
+ * kit's own folder in a Composer install, which Composer replaces at every update) is refused for plans and projects.
+ * With $anywhere false (the MCP server, which an AI client drives) only the allowed roots count.
  */
 final class PlanPaths
 {
@@ -21,10 +24,26 @@ final class PlanPaths
 
     private bool $isWindows;
 
-    /** @param list<string> $roots allowed folders; each is realpath'd, and one that does not exist is dropped */
-    public function __construct(array $roots, ?bool $isWindows = null)
+    /** @var list<string> */
+    private array $never = [];
+
+    private bool $anywhere;
+
+    /**
+     * @param list<string> $roots allowed folders; each is realpath'd, and one that does not exist is dropped
+     * @param list<string> $never folders nothing may be saved in or created in (the kit's folder in a Composer install)
+     * @param bool $anywhere true: any folder that may hold a project is allowed too; false: only the roots
+     */
+    public function __construct(array $roots, ?bool $isWindows = null, array $never = [], bool $anywhere = true)
     {
         $this->isWindows = $isWindows ?? PHP_OS_FAMILY === 'Windows';
+        $this->anywhere = $anywhere;
+        foreach ($never as $folder) {
+            $real = is_string($folder) && $folder !== '' ? realpath($folder) : false;
+            if ($real !== false && is_dir($real)) {
+                $this->never[] = rtrim($real, '\\/');
+            }
+        }
         foreach ($roots as $root) {
             $real = is_string($root) && $root !== '' ? realpath($root) : false;
             if ($real !== false && is_dir($real) && ! in_array($real, $this->roots, true)) {
@@ -44,7 +63,7 @@ final class PlanPaths
     {
         $this->checkText($path);
         $folder = $this->realFolder($path);
-        $this->checkInside($folder.DIRECTORY_SEPARATOR.$this->basename($path));
+        $this->checkPlace($folder.DIRECTORY_SEPARATOR.$this->basename($path));
 
         $full = $folder.DIRECTORY_SEPARATOR.$this->basename($path);
         if (! file_exists($full)) {
@@ -56,7 +75,7 @@ final class PlanPaths
         }
         // A link or junction may point elsewhere: the target must pass the same rules.
         $this->checkText($real);
-        $this->checkInside($real);
+        $this->checkPlace($real);
 
         return $real;
     }
@@ -69,7 +88,7 @@ final class PlanPaths
     {
         $this->checkText($path);
         $full = $this->realFolder($path).DIRECTORY_SEPARATOR.$this->basename($path);
-        $this->checkInside($full);
+        $this->checkPlace($full);
 
         if (is_link($full) || file_exists($full)) {
             $real = realpath($full);
@@ -77,7 +96,7 @@ final class PlanPaths
                 throw new UiError('E_FILE', 'Not a regular file: '.$full);
             }
             $this->checkText($real);
-            $this->checkInside($real);
+            $this->checkPlace($real);
 
             return $real;
         }
@@ -104,7 +123,7 @@ final class PlanPaths
         if ($real === '' || preg_match('#^[A-Za-z]:$#', $real)) {
             throw new UiError('E_PATH', 'A drive or file system root is not allowed: '.$path);
         }
-        $this->checkInside($real, true);
+        $this->checkPlace($real, true);
 
         return $real;
     }
@@ -135,17 +154,9 @@ final class PlanPaths
         }
         $this->checkText($real, false);
         $real = $this->isRoot($real) ? $real : rtrim($real, '\\/');
-        if ($this->isRoot($real)) {
-            throw new UiError('E_PATH', 'Pick a folder on the drive, not the drive itself: '.$real);
-        }
-        $parts = $this->parts($this->isWindows ? substr($real, 2) : $real);
-        if (isset($parts[0]) && in_array(strtolower($parts[0]), self::SYSTEM, true)) {
-            throw new UiError('E_PATH', 'A system folder cannot hold a project: '.$real);
-        }
-        foreach ($parts as $part) {
-            if (str_starts_with($part, '.') || str_starts_with($part, '$') || strcasecmp($part, 'AppData') === 0) {
-                throw new UiError('E_PATH', 'Not in a hidden folder or AppData: '.$real);
-            }
+        $this->checkNever($real);
+        if (($problem = $this->folderProblem($real, 'project')) !== null) {
+            throw new UiError('E_PATH', $problem);
         }
 
         return $real;
@@ -344,16 +355,77 @@ final class PlanPaths
     }
 
     /**
-     * The resolved path must be inside a root (or be the root itself when $rootItself), and below that root no part
-     * starts with "." or is AppData.
+     * Why a real folder cannot hold a project or a plan, or null when it can: not a drive or file system root, not a system
+     * folder (right under a root), no part starting with "." or "$", not AppData. $what is "project" or "plan".
      */
-    private function checkInside(string $real, bool $rootItself = false): void
+    private function folderProblem(string $real, string $what): ?string
+    {
+        if ($this->isRoot($real)) {
+            return 'Pick a folder on the drive, not the drive itself: '.$real;
+        }
+        $parts = $this->parts($this->isWindows ? substr($real, 2) : $real);
+        if (isset($parts[0]) && in_array(strtolower($parts[0]), self::SYSTEM, true)) {
+            return "A system folder cannot hold a $what: ".$real;
+        }
+        foreach ($parts as $part) {
+            if (str_starts_with($part, '.') || str_starts_with($part, '$') || strcasecmp($part, 'AppData') === 0) {
+                return 'Not in a hidden folder or AppData: '.$real;
+            }
+        }
+
+        return null;
+    }
+
+    /** A folder in $never (the kit's own, in a Composer install) or inside one: refused for plans and projects. @throws UiError E_PATH */
+    private function checkNever(string $realFolder): void
+    {
+        foreach ($this->never as $never) {
+            $prefix = $never.DIRECTORY_SEPARATOR;
+            $folder = rtrim($realFolder, '\\/').DIRECTORY_SEPARATOR;
+            $inside = $this->isWindows ? strncasecmp($folder, $prefix, strlen($prefix)) === 0 : str_starts_with($folder, $prefix);
+            if ($inside) {
+                throw new UiError('E_PATH', 'Not inside the folder '.Program::name().' is installed in ('.$never.'): Composer replaces it at every update, so a plan or a project saved there would be lost. Choose another folder: '.$realFolder);
+            }
+        }
+    }
+
+    /**
+     * The place of a plan file, or of a folder when $isFolder: the kit's own folder never; inside an allowed root (no
+     * "." part or AppData below it); else, when $anywhere, any folder that may hold a project. @throws UiError E_PATH
+     */
+    private function checkPlace(string $real, bool $isFolder = false): void
+    {
+        $folder = $isFolder ? $real : $this->dirname($real);
+        $this->checkNever($folder);
+        if (! $isFolder && str_starts_with($this->basename($real), '.')) {
+            throw new UiError('E_PATH', 'A plan file name cannot start with a dot: '.$real);
+        }
+        if ($this->insideRoots($real, $isFolder)) {
+            return;
+        }
+        if ($this->anywhere) {
+            $problem = $this->folderProblem($folder, $isFolder ? 'project' : 'plan');
+            if ($problem === null) {
+                return;
+            }
+            throw new UiError('E_PATH', $problem.'. Choose another folder.');
+        }
+
+        throw new UiError(
+            'E_PATH',
+            'Not an allowed place: '.$real.'. Plan files and project folders must be under '.implode(' or ', $this->roots)
+                .', not in a folder starting with "." or in AppData. Start '.Program::name().' with --allow <folder> to add a folder.',
+        );
+    }
+
+    /** Inside a root (or the root itself when $rootItself), and below that root no part starts with "." or is AppData. */
+    private function insideRoots(string $real, bool $rootItself = false): bool
     {
         foreach ($this->roots as $root) {
             $prefix = rtrim($root, '\\/').DIRECTORY_SEPARATOR;
             $same = $this->isWindows ? strcasecmp($real.DIRECTORY_SEPARATOR, $prefix) === 0 : $real.DIRECTORY_SEPARATOR === $prefix;
             if ($rootItself && $same) {
-                return;
+                return true;
             }
             $inside = $this->isWindows
                 ? strncasecmp($real, $prefix, strlen($prefix)) === 0
@@ -369,15 +441,11 @@ final class PlanPaths
                 }
             }
             if (! $hidden) {
-                return;
+                return true;
             }
         }
 
-        throw new UiError(
-            'E_PATH',
-            'Not an allowed place: '.$real.'. Plan files and project folders must be under '.implode(' or ', $this->roots)
-                .', not in a folder starting with "." or in AppData. Start '.Program::name().' ui with --allow <folder> to add a folder.',
-        );
+        return false;
     }
 
     /** @return list<string> */

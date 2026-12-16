@@ -34,7 +34,7 @@ Stop it with Ctrl+C: it stops the server; when an install is running it prints t
 |---|---|
 | `--port <n>` | Use this port instead of a free one. |
 | `--no-open` | Do not open the browser; only print the link. |
-| `--allow <dir>` | Also allow plan files and project folders under this folder (repeatable). Your home folder and the kit folder are always allowed. |
+| `--allow <dir>` | Also allow plan files and project folders under this folder, even a hidden one (repeatable). Any other folder that may hold a project works without it: not a drive root, system folder, hidden folder or AppData. |
 
 ### The watchdog and a stale server
 
@@ -46,7 +46,7 @@ Stop it with Ctrl+C: it stops the server; when an install is running it prints t
 |---|---|
 | `--port <n>` | Use this port instead of a free one. |
 | `--no-open` | Do not open the browser; only print the link. |
-| `--allow <dir>` | Also allow opening and saving plan files under this folder (repeatable). Your home folder and the kit folder are always allowed. |
+| `--allow <dir>` | Also allow opening and saving plan files under this folder, even a hidden one (repeatable). Any other folder that may hold a project works without it. |
 
 ## What the page does
 
@@ -97,17 +97,18 @@ Node 20 or newer is needed only to change the page. In `web/`: `npm install` onc
 - A request body over 1 MB is refused. Engine output over 4 MB is refused.
 - Temp plan files (they hold client text) are written to a fresh folder under the system temp folder and deleted after every call.
 - Runs: a run id must match `^\d{8}-\d{6}-[0-9a-f]{8}$` and name an existing run folder, so no call reads outside the runs folder. The run folder holds a copy of the plan (client text); it is not deleted, so the user can look at a failed run. Poll answers at most 256 KB, the log tail at most 200 lines and 64 KB, the printed output 4 KB of each file. The engine masks secrets in its log.
-- The destination of a run may be any existing folder on the machine (lead, 2026-12-14; `forProjectFolder`), not only inside the allowed roots: never a drive or file system root, a system folder right under a root (Windows, Program Files, ProgramData, /etc, /usr and the like), a part starting with "." or "$", or AppData; no UNC, stream, device or 8.3 name. Plan files still follow the root rules (next section). The engine checks the rest (the name, a folder that exists, a kept unfinished install).
+- The destination of a run may be any existing folder on the machine (lead, 2026-12-14; `forProjectFolder`), not only inside the allowed roots: never a drive or file system root, a system folder right under a root (Windows, Program Files, ProgramData, /etc, /usr and the like), a part starting with "." or "$", or AppData; no UNC, stream, device or 8.3 name. Plan files follow the same place rule (next section), so a plan can sit next to its project. The engine checks the rest (the name, a folder that exists, a kept unfinished install).
 - `kit new` is started with an argument array (no shell on Windows), stdin from the null device, and `kit ui`'s environment; the server's token is not in it.
 
 ### Which files open and save may touch
 
-Allowed roots: the home folder, the kit folder, and each `--allow` folder. A path is refused (`E_PATH`) when:
+Plan files and project folders share one rule (`PlanPaths`, lead 2026-12-16, after a Composer install refused a plan saved next to its project on another drive). The roots are the home folder, the kit folder (only in a git checkout) and each `--allow` folder: a folder inside a root is allowed, as before. A folder outside every root is allowed too when it may hold a project (the `forProjectFolder` rules: not a drive or file system root, not a system folder right under a root, no part starting with "." or "$", no AppData). A `--allow` folder stays the only way into a hidden folder. The kit's own folder in a Composer install is never a place for a plan or a project: Composer replaces it at every update (the server gets it as `KIT_UI_NEVER`; the message says why). `kit mcp` keeps the old rule on purpose: only its `--allow` folders, because an agent drives it. A path is refused (`E_PATH`) when:
 
 - it is not absolute, or it does not end in `.json` (any case);
 - it is a UNC path (`\\server\share`), holds `:` after the drive letter (a stream), or a part is a reserved device name (`CON`, `PRN`, `AUX`, `NUL`, `COM1`-`COM9`, `LPT1`-`LPT9`, with or without an extension) or has `~` followed by a digit (an 8.3 short name);
-- after `realpath` (of the file for open, of its folder for save; the folder must exist) it is not inside a root (compared without case on Windows);
-- below its root, a part starts with `.` (for example `.ssh`, `.claude`) or is `AppData`.
+- after `realpath` (of the file for open, of its folder for save; the folder must exist) it is neither inside a root (compared without case on Windows) nor a folder that may hold a project, as above;
+- inside a root, a part below it starts with `.` (for example `.ssh`, `.claude`) or is `AppData`; the file name does not start with `.`;
+- a link (a junction or symlink) points to a refused place: the check is made on its target.
 
 Save never overwrites unless the request has `"overwrite": true`; the page sends it only after the user confirms. Without it the file is created with an exclusive open (`x` mode), so a file that appears meanwhile is not overwritten.
 
@@ -363,7 +364,7 @@ The page keeps one plan object, sends it whole to `/api/review` after each chang
 cd engine && php dev/vendor/phpunit/phpunit/phpunit -c phpunit.xml --filter Ui
 ```
 
-`UiGuardTest` (token, Host, loopback, Origin, header, body), `UiPlanPathsTest` (roots, Windows traps, the destination folder), `UiApiTest` (every call through the same request path the router uses, with the real engine; run-start refusals, `E_RUNNING`, the run calls), `UiRunsTest` (every run state from fixture event files, offset reading with a half-written line, the 256 KB cap, the log cap, cancel, the lock and its replacement, run id checks, taking a request once and not when stale, launching with a fake kit and `pid.json`/`exit.json`), `UiRecentTest` (the list, its limit, a broken file, forget, re-checking paths), `UiRunCleanupTest` (each keep rule: age, unfinished, live, locked, newest, `.kit-incomplete` at the target, a link inside), `UiCommandTest` (port, URL, environment, browser command per system, the link block, stale servers, the watchdog with a stand-in server, a real start of `kit ui`, and on Windows a hard kill of `kit ui` alone: the watchdog stops the server and frees the port). None of them runs a real install; that is checked by hand (a real `kit new` takes minutes).
+`UiGuardTest` (token, Host, loopback, Origin, header, body), `UiPlanPathsTest` (roots, any other folder that may hold a project, the refused places, a junction to one, Windows traps, the destination folder), `UiApiTest` (every call through the same request path the router uses, with the real engine; run-start refusals, `E_RUNNING`, the run calls), `UiRunsTest` (every run state from fixture event files, offset reading with a half-written line, the 256 KB cap, the log cap, cancel, the lock and its replacement, run id checks, taking a request once and not when stale, launching with a fake kit and `pid.json`/`exit.json`), `UiRecentTest` (the list, its limit, a broken file, forget, re-checking paths), `UiRunCleanupTest` (each keep rule: age, unfinished, live, locked, newest, `.kit-incomplete` at the target, a link inside), `UiCommandTest` (port, URL, environment, browser command per system, the link block, stale servers, the watchdog with a stand-in server, a real start of `kit ui`, and on Windows a hard kill of `kit ui` alone: the watchdog stops the server and frees the port). None of them runs a real install; that is checked by hand (a real `kit new` takes minutes).
 
 ## What comes next
 
