@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_002300` (add_kind_to_categories_table, was `2027_01_20_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.3.0
 
 Lookup lists. New projects get it; a project on 0.2 keeps working as it is (every old row becomes the `general` list; the delete refusals for children and registered use are the only change of behaviour, and `delete-unregistered=allow` keeps the plain delete when nothing is registered).

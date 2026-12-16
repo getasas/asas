@@ -16,13 +16,21 @@ use Kit\Support\Ps;
  */
 final class ModuleFiles
 {
+    /** A module's walk through its first use, and the name it has in .docs/modules/ after <module>. */
+    public const FIRST_STEPS = 'FIRST-STEPS.md';
+
+    public const FIRST_STEPS_SUFFIX = '-first-steps.md';
+
     /** Where a module's own files (and its links) land: backend/ for copy-in, backend/modules/<Studly> for a package. */
     public static function target(string $backend, string $type, string $studly): string
     {
         return $type === 'copy-in' ? $backend : $backend.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$studly;
     }
 
-    /** Puts one module's files into the project and copies its README to $docsDir/<name>.md. */
+    /**
+     * Puts one module's files into the project and copies its README to $docsDir/<name>.md. A module with a
+     * FIRST-STEPS.md (a short walk through its first use) also gets it as $docsDir/<name>-first-steps.md.
+     */
     public static function install(string $backend, ResolvedModule $module, string $docsDir, ?callable $tick = null): void
     {
         if ($module->type === 'copy-in') {
@@ -41,6 +49,13 @@ final class ModuleFiles
             Fs::mkdir($docsDir);
             if (! @copy($readme, $docsDir.DIRECTORY_SEPARATOR.$module->name.'.md')) {
                 throw new KitException("Cannot copy $readme");
+            }
+        }
+        $steps = $module->dir.DIRECTORY_SEPARATOR.self::FIRST_STEPS;
+        if ($docsDir !== '' && file_exists($steps)) {
+            Fs::mkdir($docsDir);
+            if (! @copy($steps, $docsDir.DIRECTORY_SEPARATOR.$module->name.self::FIRST_STEPS_SUFFIX)) {
+                throw new KitException("Cannot copy $steps");
             }
         }
     }

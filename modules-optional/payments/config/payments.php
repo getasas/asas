@@ -8,8 +8,12 @@ return [
 
     /* No currency key here: payments are in the project currency, config('project.currency') (PROJECT_CURRENCY; Saudi Arabia: SAR). A request in another currency is refused (422). */
 
-    /* Where the gateway sends the customer back after paying (success and cancel). Never taken from the client. */
-    'return_url' => env('PAYMENTS_RETURN_URL', env('APP_URL').'/payments/return'),
+    /*
+     * Where the gateway sends the customer back after paying (success and cancel). Never taken from the client.
+     * Unset and empty (`PAYMENTS_RETURN_URL=`, which the installer writes) both mean <APP_URL>/payments/return: env()
+     * gives "" for a variable that is set but empty, so the fallback is `?:`, not env()'s own default argument.
+     */
+    'return_url' => env('PAYMENTS_RETURN_URL') ?: rtrim((string) (env('APP_URL') ?: 'http://localhost'), '/').'/payments/return',
 
     /* Smallest amount a client may ask for, in minor units. */
     'min_amount' => 100,

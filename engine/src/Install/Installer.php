@@ -30,7 +30,7 @@ final class Installer
     public const TEXT_EXT = ['md', 'json', 'mdc', 'ps1', 'yml', 'yaml', 'txt', 'example', 'sh', 'conf'];
 
     /** The extra first-run step of the done event when demo-data is installed. */
-    public const DEMO_DATA_STEP = 'Demo accounts: after `php artisan migrate --seed`, the one password is in `.docs/demo-logins.md` (local, never committed).';
+    public const DEMO_DATA_STEP = 'Demo accounts: after `php artisan migrate --seed`, the one password is in `.docs/private/demo-logins.md` (local, never committed).';
 
     public const PLACEHOLDERS = ['{{PROJECT}}', '{{CLIENT}}', '{{DATE}}', '{{KIT_VERSION}}', '{{KIT_COMMIT}}'];
 
@@ -50,6 +50,15 @@ final class Installer
 
     /** @var list<string> the first-run steps of the project README (Handover::firstRun), plus the demo-data one */
     private array $firstRun = [];
+
+    /**
+     * What `composer audit` found in the new project's locked packages (beta.5): state found (advisories and packages
+     * counted), clean, or unknown (no network, or composer gave no answer: never reported as clean). Null when composer did
+     * not run (--skip-install) or the install stopped before the check.
+     *
+     * @var array{state: string, advisories: int, packages: int}|null
+     */
+    private ?array $audit = null;
 
     /** The end of what the running command printed: a failed git is explained from it (a path too long for Windows). */
     private string $lastOutput = '';
@@ -129,7 +138,7 @@ final class Installer
         }
 
         @unlink($target.DIRECTORY_SEPARATOR.self::MARKER);
-        $this->events->finish('done', "Project ready: $target", ['target' => $target, 'seconds' => round(microtime(true) - $this->clock, 1), 'lock' => $this->lock, 'firstRun' => $this->firstRun, 'readme' => $target.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, Handover::GETTING_STARTED)]);
+        $this->events->finish('done', "Project ready: $target", ['target' => $target, 'seconds' => round(microtime(true) - $this->clock, 1), 'lock' => $this->lock, 'firstRun' => $this->firstRun, 'audit' => $this->audit, 'readme' => $target.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, Handover::GETTING_STARTED)]);
         $this->say(Program::name().' new: done '.$target);
 
         return 0;
@@ -378,6 +387,72 @@ final class Installer
                 throw new StepFailed("Module {$m->name} was not installed by composer (vendor\\kit\\{$m->name} missing). See the composer output above.");
             }
         }
+        $this->audit = $this->auditPackages($backend);
+    }
+
+    /**
+     * `composer audit --locked` on the finished lock file, read as JSON. It never fails the install: a project with
+     * advisories is one to update, not one that did not install. No answer (no network, a composer that does not know
+     * `audit`) is "unknown", never "clean".
+     *
+     * @return array{state: string, advisories: int, packages: int}
+     */
+    private function auditPackages(string $backend): array
+    {
+        $this->step('Checking the packages for known security advisories (composer audit)');
+        $this->events->raw("> composer audit --locked --format=json\n");
+        $unknown = ['state' => 'unknown', 'advisories' => 0, 'packages' => 0];
+        $process = null;
+        try {
+            $process = new Process([$this->composerExe(), 'audit', '--locked', '--format=json', '--no-interaction'], $backend, null, null, 30);
+            $process->start();
+            while ($process->isRunning()) {
+                $this->events->tick();
+                usleep(250000);
+            }
+        } catch (Cancelled $c) {
+            $process?->stop(0);
+            throw $c;
+        } catch (\Throwable) {
+            $process?->stop(0);
+
+            return $unknown;
+        }
+        $json = json_decode($process->getOutput(), true);
+        if (! is_array($json) || ! is_array($json['advisories'] ?? null)) {
+            $this->events->raw("composer audit gave no result: the packages were not checked.\n");
+
+            return $unknown;
+        }
+        $packages = array_filter($json['advisories'], fn ($list) => is_array($list) && $list !== []);
+        $count = array_sum(array_map('count', $packages));
+        $this->events->raw($count === 0 ? "No security advisories.\n" : $count.' security advisories in '.count($packages)." packages.\n");
+
+        return ['state' => $count === 0 ? 'clean' : 'found', 'advisories' => $count, 'packages' => count($packages)];
+    }
+
+    /**
+     * The one line the Done screen and the terminal show about advisories, or null when composer did not run.
+     *
+     * @param  array<string,mixed>|null  $audit
+     */
+    public static function auditLine(?array $audit): ?string
+    {
+        if ($audit === null) {
+            return null;
+        }
+        $state = $audit['state'] ?? 'unknown';
+        if ($state === 'found') {
+            $n = (int) ($audit['advisories'] ?? 0);
+            $k = (int) ($audit['packages'] ?? 0);
+
+            return "Security: $n known ".($n === 1 ? 'advisory' : 'advisories')." in $k ".($k === 1 ? 'package' : 'packages').'. In backend/ run `composer audit` to see them, then `composer update` to fix.';
+        }
+        if ($state === 'clean') {
+            return 'Security: composer audit found no known advisories in the packages.';
+        }
+
+        return 'Security: the packages were not checked for known advisories (no network, or composer audit did not answer). When online, run `composer audit` in backend/.';
     }
 
     private function keys(PreparedProject $p, string $backend): void
@@ -604,6 +679,9 @@ final class Installer
         }
         if ($this->has($p, 'gitship-bash')) {
             $this->say('    . ./gitship/ship.sh                           # ship, cancel, stop, ship-client');
+        }
+        if (($line = self::auditLine($this->audit)) !== null) {
+            $this->say('  '.$line);
         }
         $this->say($this->has($p, 'ai-core') ? '  Then open the folder in Claude Code and start on the business logic.' : '  Then start on the business logic.');
         $this->say('');

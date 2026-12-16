@@ -1,6 +1,6 @@
-# 🏗 Laravel Base — Architecture Documentation
+# Architecture
 
-> A production-ready, enterprise-grade Laravel 13 foundation built for scalability, performance, and developer velocity.
+> How the Laravel 13 API in `backend/` is built: layers, caching, authorization, background work and the conventions to follow.
 
 
 > **Modules (Asas).** Several features described below are modules and exist only when installed. The installed set is the truth: read `.docs/kit/kit.profile.json` (preset, modules with versions, options), and the one page per installed module in the modules folder of these docs when the project has it. A feature described below whose module is not listed there is not in this project. Core code reaches them through contracts with null fallbacks (`NullAuditService`, `NullFeatureFlagService`, `NullAppConfigReader`) and registries (`UserRelations`, `ModelRelations`), so a project without a module still boots. Some route and path names in the examples below (for example Wallet, content/faqs, sliders) describe the module when it is present.
@@ -631,4 +631,4 @@ APP_MAINTENANCE_MESSAGE="Service temporarily unavailable"
 
 ---
 
-*Generated from Laravel Base — July 2025*
+*Written for the Asas base, July 2025*

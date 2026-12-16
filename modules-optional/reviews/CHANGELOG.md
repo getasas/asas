@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_000600` (create_reviews_tables, was `2026_12_26_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
+- `ReviewController::store` states its Postman example with `@postman-body` (its `source_type` list is built at run time, so the exporter cannot read it): the collection sends `source_type: booking` instead of a value the app refuses.
+
 ## 0.2.0
 
 Messages in Arabic and English (2026-12-14; `docs/MODULE-CONVENTIONS.md` section 7).

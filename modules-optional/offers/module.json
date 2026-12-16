@@ -1,7 +1,7 @@
 {
     "name": "offers",
     "title": { "en": "Offers and discounts", "ar": "العروض والخصومات" },
-    "version": "0.2.0",
+    "version": "0.2.1",
     "group": "Marketplace",
     "description": "Provider offers on bookable services: a percent or fixed discount for a period on chosen services, an optional limit of uses, a name and description in Arabic and English. A new offer, or a change to what the customer gets, waits for an admin in approvals (option). Bookings uses the best valid offer per service when a customer books: VAT per line on the discounted price, commission on the discounted net. Uses are counted under a lock and given back when a booking is cancelled or rejected. Needs bookings, providers and approvals.",
     "summary": "Providers offer discounts on their services for a period, approved by an admin if wanted.",

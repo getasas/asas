@@ -14,14 +14,13 @@ Polymorphic columns (`owner_type`, `approvable_type`, `notifiable_type`, ...) st
 - Do not call `Relation::enforceMorphMap()` from a module: a project turns it on once every model it stores is mapped.
 - Registered today: `user` (identity), `ledger_account`, `ledger_entry` (ledger), `wallet` (wallet), `approval_request` (approvals), `chat_thread`, `chat_message` (chat), `review` (reviews). The platform owner in the ledger is the fixed string `platform` (id 0), not a model.
 
-## 2. Migration timestamps: one range per piece of work
+## 2. Migration timestamps: the day you write it, one block per module
 
-Laravel runs migrations in file-name order across all modules. Two sessions picking the same timestamp, or a module sorting before a table it needs, breaks installs.
+Laravel runs migrations in file-name order across all modules, and a developer's `make:migration` is named with today's date and time. So a kit migration must never be dated after today: a migration a project developer writes today that changes a kit table would sort before it and fail on `migrate:fresh` (table does not exist). `asas catalog --lint` fails with `L_MIGRATION_DATE` on any module or template migration dated after today (UTC).
 
-- The head session gives each worker a range in its prompt (for example `2026_12_10_000100` to `2026_12_10_000999`). Use only that range.
-- Inside a range, each module takes its own block of 100 (`..._000100` ledger, `..._000200` wallet, `..._000300` approvals) and numbers its files inside it.
+- Name a new migration with **the date of the day you write it**, never a later one. Pick a distinct sequence number inside that day; a parallel worker takes its own block in its prompt (for example `2026_12_16_000300` to `2026_12_16_000999`), and each module takes a block of 100 inside it (`..._000100` ledger, `..._000200` wallet) and numbers its files inside the block. A higher sequence number, not a later date, keeps one module after another.
 - A module's migrations must sort **after** those of every module in its `depends` (wallet's `wallets` has a key to `ledger_accounts`, so 000200 follows 000100).
-- Never rename or re-date a migration that has shipped. A change to a shipped table is a new migration in the module's block, unless the module states it is not an upgrade (as wallet 0.2 does) and ships fresh migrations instead.
+- Never rename or re-date a migration that has shipped to a project: that project's `migrations` table holds the old name, and a renamed copy would create the table twice. A change to a shipped table is a new migration in the module's block, unless the module states it is not an upgrade (as wallet 0.2 does) and ships fresh migrations instead. One exception was made on 2026-12-16: 23 migrations dated up to `2027_01_22` were renamed to `2026_12_16_000300` and up, in the same order, because of the rule above. Projects made before that keep the old names (their files and their `migrations` rows); nothing re-runs. Do not copy new module files over such a project by hand, and `asas add` into one can sort a new module before dependencies the project holds under 2027 names (a plain `migrate` is fine; a `migrate:fresh` of that project can fail).
 
 ## 3. `module.json` `"depends"`
 

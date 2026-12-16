@@ -1,7 +1,7 @@
 {
     "name": "kit/reports",
     "description": "Reports and blocking: users report content and other users, admins decide, users block each other. Not statistics.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "autoload": {
         "psr-4": {
             "Modules\\Reports\\": "src/"

@@ -4,7 +4,7 @@
 
 A local web page to open, review, change and save a plan file (`docs/PLAN-FILE.md`), for example one written by the brd-to-plan skill from a client's BRD. Every change is checked by the engine (`kit plan:check` and `kit new --dry-run --json`); the page has no module, option or conflict rules of its own.
 
-It also creates the project: "Create project" saves the plan and runs the engine's real install (`kit new --events`, `docs/KIT-EVENTS.md`), and the page shows its progress step by step (see "Run API" below). The install keeps running when `kit ui` stops; a new `kit ui` finds it again. After saving, the page still shows the engine command (`asas new --plan <file> --destination <folder>` in a Composer install, `php "<kit>/engine/bin/kit" new ...` otherwise) for whoever wants to create the project from a terminal.
+It also creates the project: "Create project" saves the plan and runs the engine's real install (`kit new --events`, `docs/KIT-EVENTS.md`), and the page shows its progress step by step (see "Run API" below). The folder is checked on Project and again on Review (`dest-check`, below); a wrong folder shows beside the field and as a problem on Review, and the command to copy always holds the folder that was typed. The install keeps running when `kit ui` stops; a new `kit ui` finds it again. After saving, the page still shows the engine command (`asas new --plan <file> --destination <folder>` in a Composer install, `php "<kit>/engine/bin/kit" new ...` otherwise) for whoever wants to create the project from a terminal.
 
 ## Start
 
@@ -128,6 +128,8 @@ A guard refusal has an HTTP status and `{ "ok": false, "error": { "code": "...",
 | 400 | `E_BODY` | Body not JSON, not an object, over 1 MB, or a wrong `Content-Type` |
 | 500 | `E_SERVER` | An unexpected failure inside a call, or the router was started with `php -S` directly instead of `kit ui` |
 
+**What the page does with a failed answer** (beta 5, after a tester saw "This session has ended" at step 34 of 35 while the install finished): one failed fetch or one `E_TOKEN` never ends the view. A network error shows "Connection lost, trying again" (a soft stop), the page asks `run-current` every 2 s (every 5 s after 20 s) until the server answers, then carries on and reruns the review; a running install keeps being polled. Only four `E_TOKEN` answers within six seconds end the session (a real second `kit ui` or a wrong link). The install itself never depends on the page.
+
 A call that ran answers with status 200. When it could not do its job it answers `{ "ok": false, "error": { "code", "message" } }`, with these codes: `E_PATH` (path refused, see above), `E_FILE` (file missing on open, not a regular file, over 1 MB, or it could not be written), `E_EXISTS` (save target exists and `overwrite` is not `true`), `E_JSON` (the opened file is not a JSON object), `E_PLAN` (the `plan` field is missing or not an object), `E_ENGINE` (the engine did not answer with JSON, failed to start, or took over 20 s; `message` holds its error text).
 
 Page files: `GET /` (index.html), `GET /app.js`, `GET /app.css`. `GET /?t=<token>` with the right token sets the cookie and answers `303` to `/`. Nothing else is served.
@@ -198,6 +200,14 @@ Body `{ "plan": { ... } }`. The page's main call after every change: `check`, th
 ```json
 { "ok": true, "check": { ... as /api/check ... }, "preview": { ... as /api/preview ... } }
 ```
+
+### POST /api/dest-check
+
+Body `{ "destination": "<folder>", "project": "<name>", "deep": false, "plan": { ... } }`. The page calls it on Project (after a short pause when the folder or name changes) and again on Review with `deep: true` and the plan. It creates nothing (a probe file is made and removed). Answers `{ "ok": true, "folder", "target", "problems": [ { "code", "text", "fix" } ] }`; no problems means the install may start. Codes: `E_DEST` (no folder, the folder does not exist, the destination rules refuse it, or it cannot be written to), `E_DEST_TAKEN` (`<folder>/<name>` exists and is not an unfinished install), `E_DEST_DEEP` (with `deep`: the engine's dry run says the path is too deep for Windows). The folder must exist when the install starts: the engine does not make it. A missing folder whose parent exists (one new level, not a drive root, no hidden name) comes with `"canMake": true`, and the page then offers the button "Create this folder". `run-start` refuses an unwritable folder the same way (`E_PATH`).
+
+### POST /api/dest-make
+
+Body `{ "destination": "<folder>" }`. Makes the one missing folder of "Create it in", only when the person presses the button. The parent must exist and pass the destination rules, the new name may not be hidden or hold a character Windows refuses, and the new folder must pass the rules itself (else it is removed again). One new folder directly under a Windows drive root (`C:\work`) is allowed too, never the drive itself and never a system name (`Windows`, `Program Files`, `ProgramData`, `$Recycle.Bin` and the other names in `PlanPaths::SYSTEM`). Answers `{ "ok": true, "folder" }` or `E_PATH`.
 
 ### POST /api/open
 

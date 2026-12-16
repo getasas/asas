@@ -117,7 +117,7 @@ final class SlidersTest extends TestCase
     {
         $banner = $this->banner('old', ['image' => $this->uploadedImage()]);
         DB::table('media')->where('model_type', 'slider')->update(['model_type' => 'Modules\\Sliders\\Models\\Slider']);
-        $migration = require __DIR__.'/../database/migrations/2027_01_15_000100_add_banner_fields_to_sliders_table.php';
+        $migration = require __DIR__.'/../database/migrations/2026_12_16_002000_add_banner_fields_to_sliders_table.php';
 
         $migration->rewriteMorphType('Modules\\Sliders\\Models\\Slider', 'slider');
 

@@ -37,6 +37,7 @@ use Kit\Support\Ps;
  *               L_TR_FILE, L_TR_ALLOW: see TranslationLint)
  *   L_LANG_UNLOADED  a module has a lang folder that no service provider loads (see LangLoadLint)
  *   L_VERSION   a package module whose composer.json version is missing or differs from module.json (see VersionLint)
+ *   L_MIGRATION_DATE  a module or template migration file dated after today (UTC) (see MigrationDateLint)
  *
  * Because every reference stays inside a piece's own dependencies, any selection the installer accepts (it adds what
  * a piece needs and refuses to leave out what is needed) has no dangling name. So the lint checks each piece once
@@ -242,6 +243,9 @@ final class Lint
 
         // A package module has the same version in composer.json and module.json (VersionLint).
         $problems = [...$problems, ...(new VersionLint($this->kitRoot))->run()];
+
+        // No migration is dated after today (MigrationDateLint).
+        $problems = [...$problems, ...(new MigrationDateLint($this->kitRoot))->run()];
 
         return array_values(array_unique($problems));
     }

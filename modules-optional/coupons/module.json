@@ -1,7 +1,7 @@
 {
     "name": "coupons",
     "title": { "en": "Coupons", "ar": "كوبونات الخصم" },
-    "version": "0.1.0",
+    "version": "0.1.1",
     "group": "Money",
     "description": "Discount codes a customer types at checkout: percent (with an optional largest amount) or a fixed amount, start and end, total and per-person use limits, a minimum order, for everything or for bookings or subscriptions only. The customer can check a code before paying. A use is reserved under a lock when the order is made and given back when it is cancelled, rejected or never paid. The option funded-by says who pays for the discount: the platform (the provider is paid in full; recorded in the ledger) or the provider (the price is simply lower). Needs identity and ledger; works with bookings and subscriptions when they are installed.",
     "summary": "Customers type a code at checkout and pay less.",

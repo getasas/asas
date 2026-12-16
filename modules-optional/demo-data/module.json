@@ -1,7 +1,7 @@
 {
     "name": "demo-data",
     "title": { "en": "Sample data", "ar": "بيانات تجريبية" },
-    "version": "0.1.1",
+    "version": "0.1.2",
     "group": "Admin and system",
     "type": "package",
     "description": "Demo data so a new project can be tried at once: Saudi demo customers and providers (Arabic and English names), and, for each module installed, its demo rows made through the module's own services (providers with members, services and hours, categories, bookings in every state, offers approved and waiting, reviews, a chat, subscription plans, addresses, static pages). Local only: it seeds on migrate --seed when APP_ENV=local, never on a server; every row is marked and removed by demo:purge; check:production fails while any demo row or demo account is left. Bookings are unpaid (at the venue): no payment, ledger, commission or invoice row is ever written. Not in any preset: picking the module is the choice, made when the project starts.",

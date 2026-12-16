@@ -1,7 +1,7 @@
 {
     "name": "kit/demo-data",
     "description": "Demo data for trying a new project at once: users, providers, services, bookings, offers, reviews, chat, plans and pages, in Arabic and English with Saudi places. Local only, marked and removable.",
-    "version": "0.1.1",
+    "version": "0.1.2",
     "autoload": {
         "psr-4": {
             "Modules\\DemoData\\": "src/"

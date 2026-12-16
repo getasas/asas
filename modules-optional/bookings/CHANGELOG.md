@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1
+
+- Migration files re-dated into the past, same order among all modules: `2026_12_16_000700` (add_price_adjustment_to_booking_items, was `2026_12_28_000100`); `2026_12_16_001300` (add_late_payment_to_bookings, was `2027_01_08_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
+- `FIRST-STEPS.md`: a walk through the first booking, call by call (sign up, the code, provider, services, slots, book, pay with the stub, accept, review), run for real. A new project gets it as `.docs/modules/bookings-first-steps.md`, linked from `.docs/getting-started.md`.
+- The README no longer links the hand-made Postman collection with a path that did not exist in a project, and its title no longer carries an old version.
+- Docs only: the README says where a customer finds `provider_id` (the providers module's public `GET client/provider-directory`, from providers 0.4.0). No code change.
+
 ## 0.5.0
 
 - **Code seam**: the booking request takes `coupon_code`. `Contracts\CheckoutCode` (`quote` reads, `redeem` runs inside the booking transaction) decides what it gives; the default `NoCheckoutCode` refuses it (422 `BOOKING_CODE_NOT_ACCEPTED`), so without a module that takes codes nothing changes except that a code is never ignored. A code's discount is per line before VAT on top of the pricing seam's; `discount_minor` on an item is both together. With a platform-funded code and split payments the provider's share is what it was without the code, and a discount bigger than the platform's part is refused (422 `BOOKING_CODE_NOT_USABLE`); a code cannot make a booking paid in the app free. Used by the `coupons` module.
@@ -13,7 +21,7 @@
 
 ## 0.3.0
 
-- **Late payment** (lead, 2026-12-13): a payment that turns out authorized or paid after its booking was cancelled with `payment_expired` is decided once, under the provider lock and then the booking lock, before any gateway call. New install option `late-payment` (env `BOOKINGS_LATE_PAYMENT`): `restore` (default) brings the booking back to `requested` (or `accepted` and captured with `accept=auto`) when the provider is active, the start is in the future, the slot is free for the same duration and the customer has not booked the same provider again; otherwise, and always with `refund`, the booking stays cancelled and the payment is voided or refunded through the usual retry. The app refuses to boot with another value. A repeated webhook or a poll at the same time changes nothing (proved by a MySQL race test against new bookings for the slot).
+- **Late payment**: a payment that turns out authorized or paid after its booking was cancelled with `payment_expired` is decided once, under the provider lock and then the booking lock, before any gateway call. New install option `late-payment` (env `BOOKINGS_LATE_PAYMENT`): `restore` (default) brings the booking back to `requested` (or `accepted` and captured with `accept=auto`) when the provider is active, the start is in the future, the slot is free for the same duration and the customer has not booked the same provider again; otherwise, and always with `refund`, the booking stays cancelled and the payment is voided or refunded through the usual retry. The app refuses to boot with another value. A repeated webhook or a poll at the same time changes nothing (proved by a MySQL race test against new bookings for the slot).
 - New nullable columns on `bookings` (migration `2027_01_08_000100`): `late_payment` (`restored` or `refunded`) and `restored_at`; both in the booking API.
 - New events `BookingRestored` and `BookingLatePaymentRefunded` (after commit); with notifications the customer (and, on a restore, the provider) is told.
 - A gateway that does not answer the create call (payments 0.10.0) keeps the booking `awaiting_payment` with its payment in doubt instead of failing; the client create and show responses carry `payment.in_doubt` and the message "We are confirming your payment with the bank. Check this booking again in a minute; do not pay again." A clear refusal still cancels the hold (502).
@@ -40,7 +48,7 @@
 
 ## 0.1.2
 
-- **Fix (money):** the commission is a rate before VAT and the VAT on it comes out of the provider's share (lead, 2026-12-09). The platform's part is now commission plus VAT on it (`BookingFlow`), not the bare commission treated as gross: 200.00 net at 10% posts commission 20.00 and VAT 3.00 (it was 17.39 and 2.61). `BookingCommission::platformPart()` now returns the commission before VAT (capped at the net). No upgrade path: new versions serve new projects.
+- **Fix (money):** the commission is a rate before VAT and the VAT on it comes out of the provider's share. The platform's part is now commission plus VAT on it (`BookingFlow`), not the bare commission treated as gross: 200.00 net at 10% posts commission 20.00 and VAT 3.00 (it was 17.39 and 2.61). `BookingCommission::platformPart()` now returns the commission before VAT (capped at the net). No upgrade path: new versions serve new projects.
 
 ## 0.1.1
 

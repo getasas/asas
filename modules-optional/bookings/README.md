@@ -1,4 +1,4 @@
-# Bookings module (`kit/bookings` 0.3.0)
+# Bookings module
 
 A **booking** is a customer's appointment with a provider for one or more of the provider's services, at a time the provider has free. It covers a salon (services of 30 to 90 minutes, working hours, breaks), a consultation (one service, a slot), or any business that sells time. Depends on **providers** only. Payments, notifications and categories are optional.
 
@@ -94,6 +94,7 @@ Under `/api/v1`. Errors are `data.error_code` plus the HTTP status.
 
 Client (logged in):
 
+- Finding `provider_id`: `GET client/provider-directory` (public, with `q` and paging) lists the active providers and `GET client/provider-directory/{id}` shows one; both come from the providers module. `GET client/providers` is not that list, it is the user's own memberships.
 - `GET client/bookings/services?provider_id=`: active services, price `{minor, amount}`.
 - `GET client/bookings/slots?provider_id=&date=YYYY-MM-DD&service_ids[]=`: free starts (ISO, bookings timezone) for the total duration.
 - `POST client/bookings` `{provider_id, service_ids[], starts_at, notes?, coupon_code?}`: 201. 409 slot gone, 422 bad services or provider.
@@ -107,7 +108,7 @@ Provider (`/provider/{provider}/...`, `provider.can:`; staff allowed where marke
 
 Admin (`rbac.auto`): `admin.bookings.index` (filters `status`, `provider_id`, `customer_id`, `from`, `to`), `admin.bookings.show`, `admin.bookings.cancel` (`reason` required).
 
-The module adds `bookings.manage` to the providers `manager` role at boot; owners already have everything and staff have `work.*`. Postman requests with SAR examples: [postman/bookings.postman_collection.json](postman/bookings.postman_collection.json).
+The module adds `bookings.manage` to the providers `manager` role at boot; owners already have everything and staff have `work.*`. Postman: the project's own collection (`php artisan postman:generate`, written in `.docs/`) lists every route with a body that works as sent. A small hand-made collection with SAR examples is in the module folder, `backend/modules/Bookings/postman/bookings.postman_collection.json`.
 
 ## Events (a contract for other modules)
 

@@ -1,7 +1,7 @@
 {
     "name": "exports",
     "title": { "en": "Excel and CSV exports", "ar": "تصدير إكسل و CSV" },
-    "version": "0.1.0",
+    "version": "0.1.1",
     "group": "Admin and system",
     "description": "Admins download lists as Excel (XLSX) or CSV files: users, and bookings when installed, with the same filters as the admin list. A list registers itself in a small registry. The file is built by a queued job (needs a queue worker), kept private, downloaded through a short signed link and deleted after a few days. Arabic headings and a right-to-left sheet when the request is Arabic. Excel and CSV only: no PDF.",
     "summary": "Admins download lists such as users or bookings as Excel or CSV files.",

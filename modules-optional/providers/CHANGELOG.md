@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.4.0
+
+A public provider directory, so a customer can find the `provider_id` that bookings (services, slots, booking) need. Before, no customer route listed providers: `GET client/providers` is the signed-in user's own memberships. An addition, not a breaking change: no existing route, field or table changes, and no migration.
+
+- `GET /api/v1/client/provider-directory` (route `client.provider-directory.index`) and `GET /api/v1/client/provider-directory/{provider}` (`client.provider-directory.show`): public (the guest group, no login; any customer login works too), throttled 60 a minute. Only **active** providers appear; a pending, suspended, closed or unknown provider is the same 404 on the detail.
+- The list takes `q` (matches the Arabic or English name), `per_page` (default `providers.per_page`, capped by `providers.max_per_page`) and `page`, and answers `{items, meta: {page, per_page, total, last_page}}` like the other lists.
+- Public data only (`Http\Resources\PublicProviderResource`): `id`, `name_ar`, `name_en`, `description_ar`, `description_en`, `logo`. Never members, contact details, commercial registration or tax numbers, bank details, money, debts or approval notes.
+- Arabic lines for the two new field names (`Search`, `Items per page`).
+- Test: `ProviderDirectoryTest`.
+- Not built: filters by city or category (a provider has neither column here), sorting, distance. A project adds them on its own copy of the controller.
+
 ## 0.3.0
 
 Messages in Arabic and English (2026-12-14; `docs/MODULE-CONVENTIONS.md` section 7).

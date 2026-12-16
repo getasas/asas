@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.1
+
+Migration files re-dated into the past, same order among all modules: `2026_12_16_001000` (add_token_version_to_users_table, was `2027_01_04_000100`); `2026_12_16_002400` (add_purpose_to_verifications_table, was `2027_01_21_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.11.0
 
 Phone numbers of more than one country, 2026-12-15. New projects only; with the default (`966`) every answer and every stored number is the same as before (a test compares the new normalizer with the old one over 340 inputs).
@@ -22,7 +26,7 @@ Admin sign-in by code, 2026-12-15. New projects only; every default keeps today'
 
 Sign-up and sign-in by code, admin sign-in by code, international phone numbers. New projects only; every default keeps today's behaviour.
 
-- New option `signup` (`IDENTITY_SIGNUP`, `password` default | `code`). With `code`, sign-up takes no password and people sign in with a one-time code. Migration `2027_01_21_000100_add_purpose_to_verifications_table`.
+- New option `signup` (`IDENTITY_SIGNUP`, `password` default | `code`). With `code`, sign-up takes no password and people sign in with a one-time code. Migration `2026_12_16_002400_add_purpose_to_verifications_table`.
 - New routes `auth/login-code` and `auth/login-code/verify` (client door and each extra app type), present with `signup=code` or `code-signin=on`. A request never creates an account and answers the same for a known and an unknown address (status, body, headers, send caps); every failure of the confirm step is one message.
 - `verifications.purpose`: Verification refuses a code whose purpose is not the route's, so a sign-in code never completes a reset, a sign-up or another door, and an old code with no purpose never signs anyone in. A sign-in code is not resent by token.
 - `forgot-password` for an account with no password counts as no account when `signup=code`.

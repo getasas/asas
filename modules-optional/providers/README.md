@@ -50,11 +50,26 @@ Later profile edits: `name_*`, `logo`, `commercial_registration`, `tax_number` w
 
 ## Endpoints
 
-Client (logged in): `POST /client/provider-applications`, `GET /client/providers` (my memberships), `GET /client/provider-invites`, `POST /client/provider-invites/accept` (token), `POST /client/provider-invites/{invite}/accept`.
+Public (no login): `GET /client/provider-directory` and `GET /client/provider-directory/{id}`, the active providers a customer can book (see "Finding a provider").
+
+Client (logged in): `POST /client/provider-applications`, `GET /client/providers` (my memberships, **not** a list of providers), `GET /client/provider-invites`, `POST /client/provider-invites/accept` (token), `POST /client/provider-invites/{invite}/accept`.
 
 Provider (`/provider/{provider}/...`): `GET|PUT profile`, `POST application/resubmit`, `POST close`, `GET|PUT payout`, `GET earnings`; with `team`: `GET members`, `DELETE members/{member}`, `POST leave`, `GET|POST invites`, `DELETE invites/{invite}`.
 
 Admin (`rbac.auto`, permissions from `permissions:sync`): `admin.providers.index|show|suspend|activate|close|gateway|debts|debts.show|debts.paid|debts.write-off`. Applications and bank changes are decided in `admin.approvals.*`.
+
+### Finding a provider (public directory)
+
+`GET /api/v1/client/provider-directory?q=&per_page=&page=` lists the **active** providers and `GET /api/v1/client/provider-directory/{id}` shows one. No login is needed (a customer's token works too, and is not required), the route is throttled to 60 a minute, and the list has the same shape as the other lists (`items` and `meta` with `page`, `per_page`, `total`, `last_page`; `per_page` defaults to `providers.per_page` and is capped by `providers.max_per_page`). `q` matches the Arabic or English name. A pending, suspended or closed provider never appears and its detail is 404 (the same 404 as an unknown id). The `id` is the `provider_id` that bookings' `services`, `slots` and booking calls take.
+
+```json
+GET /api/v1/client/provider-directory?q=glow
+{ "status": "success", "data": {
+  "items": [ { "id": 3, "name_ar": "صالون لمعة", "name_en": "Glow Salon", "description_ar": null, "description_en": "Hair and nails", "logo": "https://example.test/storage/media/abc.webp" } ],
+  "meta": { "page": 1, "per_page": 20, "total": 1, "last_page": 1 } } }
+```
+
+Only these six fields are public (`PublicProviderResource`): never members, phone or email, commercial registration, tax number, bank details, earnings, debts or approval notes. The route is not `GET /client/providers`: that one is the signed-in user's own memberships. Filters by city or category, sorting and distance are not built (a provider has no city or category column here); a project adds them on its own copy.
 
 ### Team invitations (`members=team`)
 
@@ -62,7 +77,7 @@ Admin (`rbac.auto`, permissions from `permissions:sync`): `admin.providers.index
 
 ## Money (SAR)
 
-The platform does not hold the provider's money: the **ledger** records what the provider earned and what it owes. `GET /provider/1/earnings` returns `earnings`, `owes` and `net` (earnings minus the debt). The applicant is told the decision on an application (approved, or rejected with the reason) by an inbox notification when the notifications module is installed. An open `provider_owes` balance is a debt to the platform: a chargeback (the provider's own share; the platform pays the gateway's fee), or a refund share the gateway took from the platform instead of the provider (an admin records it in payments). A split refund the gateway takes back from the provider's wallet is **not** a debt: it lowers `earnings`. Debts are listed for the admin and **collected by hand** (lead, 2026-12-13); nothing is taken from the provider's earnings automatically:
+The platform does not hold the provider's money: the **ledger** records what the provider earned and what it owes. `GET /provider/1/earnings` returns `earnings`, `owes` and `net` (earnings minus the debt). The applicant is told the decision on an application (approved, or rejected with the reason) by an inbox notification when the notifications module is installed. An open `provider_owes` balance is a debt to the platform: a chargeback (the provider's own share; the platform pays the gateway's fee), or a refund share the gateway took from the platform instead of the provider (an admin records it in payments). A split refund the gateway takes back from the provider's wallet is **not** a debt: it lowers `earnings`. Debts are listed for the admin and **collected by hand**; nothing is taken from the provider's earnings automatically:
 
 ```json
 GET /api/v1/admin/providers/debts
@@ -77,7 +92,7 @@ Each row also has `overdue` (the part older than 30 days).
 
 - `GET /admin/providers/{id}/debt` (`admin.providers.debts.show`): `open`, `overdue`, `since`, `days_open`, each open debt (ledger entry, kind, payment, refund or chargeback reference, amount, what is still open, date) and what was paid or written off.
 - `POST /admin/providers/{id}/debt/paid` (`admin.providers.debts.paid`) `{"amount": 5000, "reference": "TRF-123", "note": "..."}`: the provider paid by bank transfer. Posts `debt_collected` (platform, match it against the bank statement) and lowers `provider_owes`.
-- `POST /admin/providers/{id}/debt/write-off` (`admin.providers.debts.write-off`) `{"amount": 5000, "reference": "WO-7", "reason": "..."}`: any admin holding the permission, a reason is required, no second approver (lead, 2026-12-13). Posts `debt_written_off` (a platform expense).
+- `POST /admin/providers/{id}/debt/write-off` (`admin.providers.debts.write-off`) `{"amount": 5000, "reference": "WO-7", "reason": "..."}`: any admin holding the permission, a reason is required, no second approver. Posts `debt_written_off` (a platform expense).
 - Both clear the **oldest** debt first, across all the provider's ledger owners. The `reference` makes it safe to send twice: the same reference, action and amount returns the first entry; anything else under it is 409 `PROVIDER_DEBT_REFERENCE_CONFLICT`. More than is open is 422.
 - **To be confirmed by the accountant:** the VAT treatment of a write-off (is the commission VAT on a written-off chargeback recoverable?). The kit posts the write-off as an expense and nothing to VAT.
 - **Recovering from future payments** (a smaller split) is not built: `Contracts\DebtRecovery` is the seam, the default `NoDebtRecovery` keeps nothing back.
@@ -97,4 +112,4 @@ Each row also has `overdue` (the part older than 30 days).
 
 ## Tests
 
-`modules/Providers/tests`: application, abilities, status, profile and bank approval, team, debts and alerts, ledger conformance. Run in a project with MySQL or sqlite; `ProvidersTeamTest` skips its option-specific cases when the project was installed with the other `members` value.
+`modules/Providers/tests`: application, provider directory, abilities, status, profile and bank approval, team, debts and alerts, ledger conformance. Run in a project with MySQL or sqlite; `ProvidersTeamTest` skips its option-specific cases when the project was installed with the other `members` value.

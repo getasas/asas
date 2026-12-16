@@ -1,7 +1,7 @@
 {
     "name": "consent",
     "title": { "en": "Terms and consent", "ar": "الموافقة على الشروط" },
-    "version": "0.2.0",
+    "version": "0.2.1",
     "group": "Accounts and sign-in",
     "description": "Privacy policy and terms versions users must accept: admin drafts and publishes immutable Arabic and English versions, a publish can ask users to accept again, every acceptance is kept as evidence (version, language, time, IP, user agent) while the account exists and for some years after it is deleted, signed-in client routes answer 403 until accepted, and sign-up can require acceptance. Its own endpoints serve the text; no withdrawal, no optional consents.",
     "summary": "Users accept the privacy policy and terms; new versions can require it again.",

@@ -1,7 +1,7 @@
 {
     "name": "chat",
     "title": { "en": "Chat", "ar": "المحادثات" },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "group": "Marketplace",
     "description": "Chat inside a record: one conversation per booking, order or any model, between the customer and the provider's team. The record's module says who takes part (a small contract); messages with optional attachments (Media), read state per person, unread counts, edit and delete windows, polling with a cursor and a change feed (no realtime), closing after the record ends, a notification on a new message (private by default), a rate limit, admin read and hide. Link with bookings included. No chat with the admin, no group chat, no voice or video.",
     "summary": "Customers and the provider's team message each other about a booking or order.",

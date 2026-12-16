@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0
+
+- Migration files re-dated into the past, same order among all modules: `2026_12_16_000900` (add_gateway_fee_columns, was `2026_12_30_000100`); `2026_12_16_001100` (create_payment_chargebacks_table, was `2027_01_05_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
+Local testing of payments (2026-12-16, found by a tester). New projects only; no migration.
+
+- **Fix: an empty `PAYMENTS_RETURN_URL` now falls back to `<APP_URL>/payments/return`.** `.env` holds `PAYMENTS_RETURN_URL=` (the installer writes the key empty) and `env('PAYMENTS_RETURN_URL', default)` returns `""` for a variable that is set but empty, so the default never applied and the stub payment's `redirect_url` came out as `?stub=...`. The config now uses `env(...) ?: <APP_URL>/payments/return` (a trailing slash on `APP_URL` is dropped; with no `APP_URL` either, `http://localhost`). Setting the variable still wins. Every other key in the module's config was checked: the rest are secrets and URLs read with a non-empty default or checked as blank by the drivers (`required()`), so an empty value already means "not set".
+- **New `payments:stub-pay {payment} [--status=paid|authorized|failed]`**: marks a stub payment paid in local development by sending the app the stub gateway's signed webhook through `PaymentService::handleWebhook` (events and ledger postings run as for a real payment; repeating it changes nothing; payments of other drivers are refused). Registered only in the `local` and `testing` environments (`PaymentsServiceProvider::consoleCommands()`), refuses to run anywhere else, and has no route.
+- Tests: new `ReturnUrlConfigTest` (6) and `StubPayCommandTest` (7: paid by id and by reference, repeat, failed and authorized, another driver and unknown payment refused, registered in local and testing, not registered and refused in production, staging and other environments).
+
 ## 0.11.1
 
 Fix (2026-12-15, found in the first real client project). `PaymentsServiceProvider` extends the plain `ServiceProvider`, so `lang/ar.json` was never loaded and users got the English message whatever `Accept-Language` said (`PaymentsArabicTest` failed, 2 tests). `boot()` now calls `loadJsonTranslationsFrom(__DIR__.'/../lang')`. The 0.11.0 line "loaded by `ModuleServiceProvider`" was wrong for this module. No English text changed. New projects only.
@@ -39,11 +49,11 @@ Provider debt paths (lead's answers 2026-12-13). New module versions serve new p
 
 **Other changes:**
 
-- **Chargebacks** (`Services\Chargebacks`, admin action; no gateway sends them to the kit yet): `record($payment, $reference, $amount, $feeMinor, ...)` and `won($chargeback)`. Each provider owes its own share (pro rata like a refund, or a given split), the platform's commission and VAT are reversed, the gateway's chargeback fee is the platform's (lead, 2026-12-13). The same dispute reference records once (same payment and amount: the first record; otherwise 409 `PAYMENT_REFERENCE_CONFLICT`). New table `payment_chargebacks` and column `charged_back_amount` on `payments` and `payment_splits` (migration `2027_01_05_000100`); a charged-back amount is no longer refundable (`refundableMinor()` subtracts it). Events `ChargebackRecorded`, `ChargebackWon`.
+- **Chargebacks** (`Services\Chargebacks`, admin action; no gateway sends them to the kit yet): `record($payment, $reference, $amount, $feeMinor, ...)` and `won($chargeback)`. Each provider owes its own share (pro rata like a refund, or a given split), the platform's commission and VAT are reversed, the gateway's chargeback fee is the platform's. The same dispute reference records once (same payment and amount: the first record; otherwise 409 `PAYMENT_REFERENCE_CONFLICT`). New table `payment_chargebacks` and column `charged_back_amount` on `payments` and `payment_splits` (migration `2027_01_05_000100`); a charged-back amount is no longer refundable (`refundableMinor()` subtracts it). Events `ChargebackRecorded`, `ChargebackWon`.
 - **Refund corrections** (`Services\RefundCorrections`): `postSplit($refund, $shares)` posts the split of a dashboard refund (each share `borne: provider|platform`; clears `meta.split_refund_unknown` once every refund has a split; the same split again posts nothing, another is 409 `PAYMENT_REFUND_SPLIT_KNOWN`) and `borneByPlatform($refund, $destination, ...)` turns a destination's refund share the gateway took from the platform into a debt.
 - Admin endpoints (rbac.auto): `admin.payments.chargebacks.store`, `admin.payments.chargebacks.won`, `admin.payments.refunds.split`, `admin.payments.refunds.borne`.
 - `PaymentService::refundSplit()` is public (chargebacks share an amount the same way) and counts charged-back amounts in what the platform has left.
-- `PAYMENTS_FEES=provider` with `PAYMENTS_DRIVER=tap` is refused at boot (`GatewayManager::configErrors`): Tap takes its fee from the marketplace, so a provider fee would be a debt to collect (lead, 2026-12-13).
+- `PAYMENTS_FEES=provider` with `PAYMENTS_DRIVER=tap` is refused at boot (`GatewayManager::configErrors`): Tap takes its fee from the marketplace, so a provider fee would be a debt to collect.
 - Tests: `ProviderDebtPathsTest` (each path), `ChargebackRaceTest` (MySQL only: the same dispute by eight admins posts once; chargebacks and refunds racing never take back more than was paid). `PaymentLedgerTest` asserts the earnings reversal. `cleanRaceTables()` also empties `payment_chargebacks`.
 
 ## 0.8.3

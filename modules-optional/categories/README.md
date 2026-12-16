@@ -47,4 +47,4 @@ A table or column that does not exist is skipped, so an optional module's regist
 
 `tests/Feature/CategoryTest.php` (CRUD cycle, permissions, resources), `CategoryListsTest.php` (lists, order, the public list, delete refusals in both option values), `CategoriesArabicTest.php`, and the link test `CategoriesBookingsLinkTest` when bookings is installed.
 
-Add it later: `asas add categories --project <path>`, then `php artisan migrate` and `php artisan permissions:sync`. A project that has version 0.2 and gets the new files by hand needs the new migration `2027_01_20_000100_add_kind_to_categories_table.php` (all old rows become `general`).
+Add it later: `asas add categories --project <path>`, then `php artisan migrate` and `php artisan permissions:sync`. A project that has version 0.2 and gets the new files by hand needs the new migration `2026_12_16_002300_add_kind_to_categories_table.php` (all old rows become `general`).

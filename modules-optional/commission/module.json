@@ -1,7 +1,7 @@
 {
     "name": "commission",
     "title": { "en": "Commission statements", "ar": "كشوف العمولة" },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "group": "Money",
     "description": "For marketplaces whose payments are split by the gateway: a commission statement per provider and period, built from ledger postings only, with a gapless commission tax invoice and credit notes (VAT per line, seller and buyer snapshotted, printable HTML, a ZATCA seam that does nothing by default). Commission the kit cannot attribute to one provider is listed for the admin, never dropped. Needs identity, admin, ledger, payments and providers. Rates are not stored here: they come from the bookings commission contract.",
     "summary": "Each provider gets a monthly or weekly statement and tax invoice for the commission.",

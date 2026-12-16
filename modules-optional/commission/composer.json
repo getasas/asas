@@ -1,7 +1,7 @@
 {
     "name": "kit/commission",
     "description": "Commission statements and gapless tax invoices (and credit notes) the platform issues to its providers, from ledger postings only; settlement reconciliation.",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "autoload": {
         "psr-4": {
             "Modules\\Commission\\": "src/"

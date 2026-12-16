@@ -1,7 +1,7 @@
 {
     "name": "kit/sliders",
     "description": "App banners: admin CRUD, dates, audience, placement, web link or app record, provider banners.",
-    "version": "0.3.0",
+    "version": "0.3.1",
     "autoload": {
         "psr-4": {
             "Modules\\Sliders\\": "src/"

@@ -1,7 +1,7 @@
 {
     "name": "identity",
     "title": { "en": "Accounts and sign-in", "ar": "الحسابات وتسجيل الدخول" },
-    "version": "0.11.0",
+    "version": "0.11.1",
     "group": "Accounts and sign-in",
     "type": "copy-in",
     "description": "Users and sign-in: login, register, verify by code, password reset, profile, account deletion, token refresh and logout (JWT guard), roles and permissions, SMS drivers (log, fake, plug-in providers) and their delivery log. The logged-in `client` route group, `active` middleware and the sample accounts come from it. Without it a project has no users table and no logged-in routes. Sign-up asks for a password by default; option signup=code makes sign-up and sign-in use a one-time code and no password (sign-in by code is a route pair of its own, never the password-reset flow). Option admin-login lets the admin panel sign in by code too (code or both; with code there is no admin password route); it is a legal choice and needs a working sender before launch. Phone numbers are Saudi only by default; option phone-countries adds the UAE, Kuwait, Bahrain, Qatar, Oman, Egypt and Jordan (the SMS provider must reach them: Taqnyat is Saudi). Extra user types (option user-types) get their own sign-in and routes, but no business fields or endpoints of their own.",

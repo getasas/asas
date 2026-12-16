@@ -1,6 +1,6 @@
-# Laravel Base
+# Backend
 
-Enterprise-grade Laravel 13 API foundation with Clean Architecture, CQRS-light, and production-ready infrastructure.
+The Laravel 13 API of this project, started with Asas. It answers JSON under `/api/v1/` (`admin`, `client` and, with the marketplace modules, `provider` routes), logs in with JWT and ships what every API needs: roles and permissions, caching, an audit trail, scheduled tasks, Arabic and English messages. The features a project chooses (sign-in, bookings, payments and the rest) are modules in `modules/`; `.docs/kit/kit.profile.json` lists the ones installed.
 
 ## Quick Start
 

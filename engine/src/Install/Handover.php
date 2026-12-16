@@ -152,7 +152,7 @@ final class Handover
         if (is_dir($docs)) {
             foreach (scandir($docs) ?: [] as $f) {
                 $full = Ps::joinPath($docs, $f);
-                if (is_file($full) && str_ends_with(strtolower($f), '.md') && ! str_starts_with($f, '_')) {
+                if (is_file($full) && str_ends_with(strtolower($f), '.md') && ! str_starts_with($f, '_') && ! str_ends_with($f, ModuleFiles::FIRST_STEPS_SUFFIX)) {
                     self::optimizeModuleDoc($full);
                 }
             }
@@ -192,6 +192,12 @@ final class Handover
         // Each line only when the piece that owns the file is in this project.
         if (is_dir(Ps::joinPath($target, '.docs'.DIRECTORY_SEPARATOR.'modules'))) {
             $r[] = '- `.docs/modules/`: one guide per installed module.';
+            foreach ($names as $module) {
+                $steps = Ps::joinPath($target, '.docs'.DIRECTORY_SEPARATOR.'modules'.DIRECTORY_SEPARATOR.$module.ModuleFiles::FIRST_STEPS_SUFFIX);
+                if (is_file($steps)) {
+                    $r[] = '- `.docs/modules/'.$module.ModuleFiles::FIRST_STEPS_SUFFIX.'`: '.self::firstLine($steps).'.';
+                }
+            }
         }
         if (file_exists(Ps::joinPath($target, '.docs'.DIRECTORY_SEPARATOR.'DEPLOYMENT.md'))) {
             $r[] = '- `.docs/DEPLOYMENT.md`: deploy and operate.';
@@ -295,6 +301,18 @@ final class Handover
         $steps[] = "In `backend/`: `php artisan serve`, then call `/api/v1/...`. Import `.docs/$postmanFile` into Postman for every route.";
 
         return $steps;
+    }
+
+    /** The first title of a Markdown file, without its #, as a sentence for a list ("Your first booking, step by step"). */
+    private static function firstLine(string $path): string
+    {
+        foreach (preg_split('/\r?\n/', (string) file_get_contents($path)) ?: [] as $line) {
+            if (preg_match('/^#\s+(.+)$/', $line, $m) === 1) {
+                return trim($m[1]);
+            }
+        }
+
+        return 'first steps';
     }
 
     /** `@($v)` as PowerShell gives it: a list stays a list, anything else (null too) becomes a one-item list. */

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_002000` (add_banner_fields_to_sliders_table, was `2027_01_15_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.3.0
 
 Upgrades 0.2 with `php artisan migrate` (one new migration, `2027_01_15_000100`).

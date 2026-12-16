@@ -1,7 +1,7 @@
 {
     "name": "categories",
     "title": { "en": "Categories and lists", "ar": "التصنيفات والقوائم" },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "group": "Pages and content",
     "type": "copy-in",
     "description": "Translated items with a parent, and several lists in one table told apart by a kind (product categories beside a list of specialties, cities to pick from, and so on). Each item has an order the admin changes, an active state and an image; the app reads a list from one public endpoint (active items of a kind, in order). An item with sub-items, or one that code registered as used (a module's link or the project's own provider, through CategoryUsage), is not deleted: it is turned off. Starts empty.",

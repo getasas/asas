@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_000500` (create_chat_tables, was `2026_12_23_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.3.0
 
 Two hooks other modules can use around sending (2026-12-15). With none registered chat behaves exactly as before. The reports module uses them to stop messages between users where one blocked the other; chat itself knows nothing about blocking.

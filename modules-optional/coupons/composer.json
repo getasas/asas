@@ -1,7 +1,7 @@
 {
     "name": "kit/coupons",
     "description": "Discount codes a customer types at checkout: percent or fixed, dates, use limits, minimum order. A use is reserved under a lock and given back when the order is cancelled. Platform-funded discounts are recorded in the ledger.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "autoload": {
         "psr-4": {
             "Modules\\Coupons\\": "src/"

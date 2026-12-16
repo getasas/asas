@@ -1,7 +1,7 @@
 {
     "name": "reviews",
     "title": { "en": "Ratings and reviews", "ar": "التقييمات والمراجعات" },
-    "version": "0.2.0",
+    "version": "0.2.1",
     "group": "Marketplace",
     "description": "Ratings and reviews: stars on a reviewed model (a provider) after a completed source (a booking), one overall rating or several criteria the admin manages, one review per source and only by its customer, a window to write and to edit, optional moderation, admin hide and approve, one reply by the provider, stored averages kept correct under concurrent writes (locked recompute). Links with bookings and notifications are optional.",
     "summary": "Customers rate and review a provider after a completed booking; the provider can reply.",

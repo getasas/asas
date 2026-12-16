@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_001400` (create_coupons_tables, was `2027_01_10_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.1.0
 
 First release.

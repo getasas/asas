@@ -1,7 +1,7 @@
 {
     "name": "sliders",
     "title": { "en": "Home banners", "ar": "بانرات الصفحة الرئيسية" },
-    "version": "0.3.0",
+    "version": "0.3.1",
     "group": "Pages and content",
     "description": "Banners in the app (title, subtitle, image, order): start and end dates, audience (all, guests, signed-in clients), placement, a web link or an in-app record (a provider or an offer), admin CRUD and a cached public listing. With providers installed and the option on, a provider asks for a banner and an admin approves it. Texts are in one language.",
     "summary": "Banners with dates, audience and placement; providers can ask for their own.",

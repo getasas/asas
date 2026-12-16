@@ -1,7 +1,7 @@
 {
     "name": "kit/exports",
     "description": "Excel and CSV exports of admin lists: a registry other lists plug into, queued and streamed to a private file, an expiring signed download link, pruning after a few days.",
-    "version": "0.1.0",
+    "version": "0.1.1",
     "require": {
         "ext-zip": "*",
         "openspout/openspout": "^4.28"

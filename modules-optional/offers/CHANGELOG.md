@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+Migration file re-dated into the past, same order among all modules: `2026_12_16_000800` (create_offers_tables, was `2026_12_29_000100`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.2.0
 
 Messages in Arabic and English (2026-12-14; `docs/MODULE-CONVENTIONS.md` section 7).

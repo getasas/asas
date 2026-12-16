@@ -33,6 +33,8 @@ class ReviewController
     /**
      * POST : source_type + source_id (for example booking + its id), or reviewable_type + reviewable_id for a type the
      * project allows without a source; stars (single mode) or scores {key: stars} (multi mode); comment.
+     *
+     * @postman-body {"source_type":"booking","source_id":1,"stars":5,"comment":"Great service"}
      */
     public function store(Request $request): JsonResponse
     {

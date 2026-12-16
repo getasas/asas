@@ -26,7 +26,7 @@ Every line: `v` (1), `run` (run id), `seq` (1, 2, 3... per run), `ts` (ISO 8601 
 | `warn` | | a warning; the run goes on |
 | `error` | `target`, `kept` (bool), `log`; for a refusal also `errors`, `warnings` | final: failed or refused |
 | `cancelled` | `target`, `kept` | final: cancelled |
-| `done` | `target`, `seconds`, `lock` (the `kit.lock.json` object), `firstRun` (list of strings: the numbered "First run" steps of the project's `.docs/getting-started.md`, markdown, without the leading `N. `; with the demo-data module one more step says where its demo password is), `readme` (full path of `.docs/getting-started.md`; the key keeps its old name) | final: the project is ready |
+| `done` | `target`, `seconds`, `lock` (the `kit.lock.json` object), `firstRun` (list of strings: the numbered "First run" steps of the project's `.docs/getting-started.md`, markdown, without the leading `N. `; with the demo-data module one more step says where its demo password is), `readme` (full path of `.docs/getting-started.md`; the key keeps its old name), `audit` (`{ state, advisories, packages }`: the result of `composer audit --locked` on the backend after the install; `state` is `clean`, `found` or `unknown`, and `unknown` (no network, composer failed) is never to be shown as clean) | final: the project is ready |
 
 Steps, in order: `template` (the template, minus the files of pieces that were not chosen), `module:<name>` (one per backend module, install order), `links`, `merge` (the JSON files several pieces share: `.claude/settings.json`), `placeholders`, `env`, `composer`, `packages`, `keys`, `postman`, `records` (kit.profile.json, kit.lock.json, kit.plan.json, CUSTOM-WORK.md), `handover`, `check` (leftover placeholders), `git`, `php` (is a real php on the PATH for the Claude hooks).
 
@@ -62,6 +62,7 @@ The creation date is today on this machine as the PowerShell installer of the fi
 
 ## Changes
 
+- 2026-12-16 (beta 5 page), additions within `v` 1: `done` gains `audit` (`state`: `clean`, `found` or `unknown`; `advisories`; `packages`). The install runs `composer audit --locked --no-interaction` (30 s limit) at the end of the `packages` step and never fails because of it.
 - 2026-12-13 (`asas add`), additions within `v` 1: the `asas add` run above; `Events::start` takes a `title` for the start message of a run that creates no project (`asas new` does not send it, so its events are unchanged).
 - 2026-12-13 (everything is a piece), additions within `v` 1: a new step `merge` after `links`; the lock in `done` is `lockVersion` 2 and gains `workspace` and `pieces` (name, kind, version) while `modules` now lists backend modules only.
 - 2026-12-13 (piece 46), additions within `v` 1 (readers ignore fields they do not know): `start.kit` and the lock's `kit` gain `tag` (now the nearest tag, before only an exact tag) and `describe`; `done` gains `firstRun` and `readme`; warning code `W_DATE`.

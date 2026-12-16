@@ -187,6 +187,7 @@ On Windows use Explorer, or `rd /s /q <project folder>` in `cmd`. Inside `backen
 | `asas new` stops part-way | The folder has a `.kit-incomplete` marker. Run the same command again with `--replace-failed`, which deletes that unfinished folder first. |
 | `asas ui` says the port is busy | Run `asas ui --port 8899`, or any free port. |
 | `migrate` says connection refused or access denied | MySQL is not running, or `DB_*` in `backend/.env` is wrong. |
+| A project made with beta.4 or earlier: `migrate:fresh` fails after you add a feature with beta.5 or later | Some database files of those versions carry a date in the future, so the new one sorts before the table it needs. A plain `php artisan migrate` is fine. Rename the new file in `backend/modules/<Feature>/database/migrations/` so its date comes after the others, and do it before that file has run on any server. |
 | The sample admin does not exist | The sample accounts are made only when `APP_ENV` in `backend/.env` is `local` or `testing`. Set it, then run `php artisan migrate:fresh --seed` (this empties the database). |
 
 To report a bug, open an issue in the public repository with the output of `asas --version` and `asas doctor`, your operating system and what you ran. For a security problem, read `SECURITY.md` and do not open a public issue.

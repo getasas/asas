@@ -1,7 +1,7 @@
 {
     "name": "favorites",
     "title": { "en": "Favorites", "ar": "المفضلة" },
-    "version": "0.1.0",
+    "version": "0.1.1",
     "group": "Marketplace",
     "description": "Favorites: a logged-in user saves or follows items and lists them newest first, hidden or deleted items left out; a cheap check for a list of ids. Each item type is registered with its own visibility rule and public shape (providers ship as a link; a project registers its own models). No counts, no notifications to followers. Needs identity.",
     "summary": "Users save or follow items, such as providers, and see them in one list.",

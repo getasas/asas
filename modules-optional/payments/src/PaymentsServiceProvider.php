@@ -11,6 +11,7 @@ use Modules\Ledger\AccountType;
 use Modules\Payments\Console\ReconcilePaymentsCommand;
 use Modules\Payments\Console\ResolveRefundsCommand;
 use Modules\Payments\Console\ScrubWebhookSecretsCommand;
+use Modules\Payments\Console\StubPayCommand;
 use Modules\Payments\Enums\Feature;
 use Modules\Payments\Exceptions\PaymentsMisconfigured;
 use Modules\Payments\Models\PaymentDestination;
@@ -96,7 +97,23 @@ class PaymentsServiceProvider extends ServiceProvider
         $this->loadRoutesFrom(__DIR__.'/../routes/api.php');
 
         if ($this->app->runningInConsole()) {
-            $this->commands([ReconcilePaymentsCommand::class, ResolveRefundsCommand::class, ScrubWebhookSecretsCommand::class]);
+            $this->commands(self::consoleCommands());
         }
+    }
+
+    /**
+     * The module's artisan commands. `payments:stub-pay` fakes a paid payment, so it is listed only in the local and
+     * testing environments: in staging and production the command does not exist (and refuses to run if it is called).
+     *
+     * @return list<class-string>
+     */
+    public static function consoleCommands(): array
+    {
+        return [
+            ReconcilePaymentsCommand::class,
+            ResolveRefundsCommand::class,
+            ScrubWebhookSecretsCommand::class,
+            ...(StubPayCommand::allowedHere() ? [StubPayCommand::class] : []),
+        ];
     }
 }

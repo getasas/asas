@@ -1,7 +1,7 @@
 {
     "name": "payments",
     "title": { "en": "Card payments", "ar": "الدفع بالبطاقة" },
-    "version": "0.11.1",
+    "version": "0.12.0",
     "group": "Money",
     "description": "Online payments through a swappable gateway driver (stub, moyasar, tap, hyperpay, paytabs, stripe): integer minor units, verified idempotent webhooks, reconcile command. Payments are in the project currency only; a create the gateway did not answer stays pending (in doubt) until a webhook or reconcile finds the charge. Tap reports no fee, so Tap figures are before gateway fees. Does not depend on wallet.",
     "summary": "Customers pay by card through the client's payment gateway, such as Tap or Moyasar.",

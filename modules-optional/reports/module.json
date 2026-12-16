@@ -1,7 +1,7 @@
 {
     "name": "reports",
     "title": { "en": "Content reports and blocking", "ar": "بلاغات المحتوى وحظر المستخدمين" },
-    "version": "0.1.0",
+    "version": "0.1.1",
     "group": "Admin and system",
     "description": "Moderation of user content, not statistics: a signed-in user reports any registered model (a review, a chat message, another user, a project's own model) with a reason from a list and an optional note; the same user reporting the same open item again makes no second report. An admin queue with filters, a detail with the reported content, and a decision (dismissed, or action taken, with a note) recorded with who and when; the module hides content only through the way the target's owner registered. User blocking, which app stores require beside reporting: block, unblock, list, and one small service other modules ask. Links with chat (reportable messages, a blocked pair cannot message) and reviews (reportable reviews) are optional. Needs identity; the admin screens need admin.",
     "summary": "Users report content and block other users; admins review the reports.",

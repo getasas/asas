@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Kit\Wizard;
 
+use Kit\Install\Installer;
 use KitUi\Runs;
 use Kit\Program;
 use Symfony\Component\Console\Terminal;
@@ -287,6 +288,10 @@ final class ProgressView
         $this->io->line('  '.$open['claude']);
         if (is_string($e->readme ?? null) && $e->readme !== '') {
             $this->io->line('Getting started: '.$e->readme);
+        }
+        $audit = ($e->audit ?? null) instanceof \stdClass ? Installer::auditLine((array) $e->audit) : null;
+        if ($audit !== null) {
+            $this->io->line($audit, ($e->audit->state ?? '') === 'clean' ? 'dim' : 'warn');
         }
         $steps = is_array($e->firstRun ?? null) ? array_values(array_filter($e->firstRun, 'is_string')) : [];
         if ($steps !== []) {

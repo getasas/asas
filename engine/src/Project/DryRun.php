@@ -64,6 +64,13 @@ final class DryRun
         foreach ($provide as $c) {
             $out[] = "  {$c['module']}: {$c['text']}";
         }
+        $notes = $this->moduleNotes();
+        if ($notes !== []) {
+            $out[] = 'How the modules work together (for developers):';
+            foreach ($notes as $c) {
+                $out[] = "  {$c['module']}: {$c['text']}";
+            }
+        }
         $needs = $this->developerMustProvide();
         if ($needs !== []) {
             $out[] = 'The developer\'s machine needs:';
@@ -121,6 +128,7 @@ final class DryRun
             'options' => $this->options(),
             'env' => (object) $this->p->env,
             'clientMustProvide' => $this->clientMustProvide(),
+            'moduleNotes' => $this->moduleNotes(),
             'developerMustProvide' => $this->developerMustProvide(),
             'assumptions' => $this->p->planResult !== null ? $this->assumptions() : null,
             'customWork' => $this->p->planResult !== null ? $this->customWork() : null,
@@ -225,13 +233,35 @@ final class DryRun
         return $out;
     }
 
-    /** @return list<array{module:string, text:string}> */
+    /**
+     * What a client really gives (keys, accounts, legal texts): the integrations lines that are not notes for developers.
+     *
+     * @return list<array{module:string, text:string}>
+     */
     private function clientMustProvide(): array
+    {
+        return $this->integrationLines(false);
+    }
+
+    /**
+     * How a module works with the others (the other integrations lines): for developers, not for the client.
+     *
+     * @return list<array{module:string, text:string}>
+     */
+    private function moduleNotes(): array
+    {
+        return $this->integrationLines(true);
+    }
+
+    /** @return list<array{module:string, text:string}> */
+    private function integrationLines(bool $notes): array
     {
         $out = [];
         foreach ($this->p->modules as $m) {
             foreach ($m->integrations as $text) {
-                $out[] = ['module' => $m->name, 'text' => $text];
+                if (Integrations::isNote($text) === $notes) {
+                    $out[] = ['module' => $m->name, 'text' => $text];
+                }
             }
         }
 

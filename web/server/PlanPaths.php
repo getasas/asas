@@ -273,6 +273,27 @@ final class PlanPaths
         return $this->forProjectFolder($path);
     }
 
+    /**
+     * One new folder directly under a Windows drive root ("C:\work"): the root and the name, or null. Text only: nothing is
+     * looked at on disk. The drive itself is never the destination, and the name may not be a system name (SYSTEM), hidden
+     * or "$", AppData, or hold a character Windows refuses. The new folder still has to pass forProjectFolder() once made.
+     *
+     * @return array{0: string, 1: string}|null
+     */
+    public function rootChild(string $dest): ?array
+    {
+        if (! $this->isWindows || preg_match('#^([A-Za-z]):[\\\\/]+([^\\\\/]+)[\\\\/]*$#', trim($dest), $m) !== 1) {
+            return null;
+        }
+        $name = $m[2];
+        if (in_array(strtolower($name), self::SYSTEM, true) || str_starts_with($name, '.') || str_starts_with($name, '$')
+            || strcasecmp($name, 'AppData') === 0 || preg_match('#[<>:"|?*\x00-\x1f]#', $name) === 1 || preg_match('/[. ]$/', $name) === 1) {
+            return null;
+        }
+
+        return [strtoupper($m[1]).':\\', $name];
+    }
+
     private function isRoot(string $real): bool
     {
         return $this->isWindows ? (bool) preg_match('#^[A-Za-z]:[\\\\/]?$#', $real) : rtrim($real, '/') === '';

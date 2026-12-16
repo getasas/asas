@@ -1,7 +1,7 @@
 {
     "name": "providers",
     "title": { "en": "Providers", "ar": "مقدمو الخدمة" },
-    "version": "0.3.0",
+    "version": "0.4.0",
     "group": "Marketplace",
     "description": "Businesses that sell through the platform (a clinic, a store, a freelancer): a client applies, an admin approves; members with roles (owner, manager, staff) and the provider.can ability check; profile changes and bank details through approvals; earnings and debts read from the ledger; admin list, suspend, and debts collected by hand (paid by transfer or written off). Needs identity, admin, approvals and ledger.",
     "summary": "Businesses apply to sell on the platform; admins approve, suspend and track what they owe.",
@@ -28,7 +28,9 @@
     ],
     "routes": [
         "POST /api/v1/client/provider-applications                  client.provider-applications.store (becomes a pending provider; an admin approves it in approvals)",
-        "GET  /api/v1/client/providers                              client.providers.index (the providers the user belongs to, with their role)",
+        "GET  /api/v1/client/providers                              client.providers.index (the providers the user belongs to, with their role; not a list of providers to book)",
+        "GET  /api/v1/client/provider-directory                     client.provider-directory.index (public, no login: active providers, q, per_page; the provider_id for bookings)",
+        "GET  /api/v1/client/provider-directory/{provider}          client.provider-directory.show (public: one active provider, 404 otherwise)",
         "GET  /api/v1/client/provider-invites                       client.provider-invites.index (invitations for the user's verified phone or email)",
         "POST /api/v1/client/provider-invites/accept                client.provider-invites.accept-token (token)",
         "POST /api/v1/client/provider-invites/{invite}/accept       client.provider-invites.accept",

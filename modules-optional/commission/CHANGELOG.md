@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1
+
+Migration files re-dated into the past, same order among all modules: `2026_12_16_000300` (create_commission_tables, was `2026_12_21_000100`); `2026_12_16_000400` (create_commission_reconciliation_tables, was `2026_12_21_000200`). New projects only: a project already made keeps its file name and its row in `migrations`; never copy the new file over it.
+
 ## 0.3.0
 
 Arabic and English messages (2026-12-14). Council: `docs/pieces/council/2026-12-13-arabic-text.md`. New projects only.
@@ -15,7 +19,7 @@ Provider debt paths (needs payments 0.9.0).
 
 - **Chargebacks:** the platform's part of a chargeback (`payment.chargeback_split`) goes on a credit note like a refund, line description "Chargeback of commission on payment ..."; a dispute won later (`payment.chargeback_won`) is invoiced again ("Commission on payment (dispute won) ..."). The kinds are `Attribution::INVOICE_KINDS` and `Attribution::CREDIT_KINDS`.
 - **Sale refunds are not commission:** a refund of the platform's own sale (payments 0.9.0 posts it as `payment.sale_refund`) is no longer listed as an unattributed posting forever.
-- **Late entries** (council default, lead 2026-12-13, kept as it was built): an entry for a period already closed goes on the next close's document, issued then; each line keeps its own date and a credit line points at the invoiced line of the original supply. Proven for a late chargeback.
+- **Late entries** (council default, kept as it was built): an entry for a period already closed goes on the next close's document, issued then; each line keeps its own date and a credit line points at the invoiced line of the original supply. Proven for a late chargeback.
 - **Settlement reconciliation compares `earnings` only.** A split refund now lowers the destination's earnings (the gateway took it back from the wallet); debts (`provider_owes`: chargebacks, refunds the platform bore) are collected by hand and the gateway never nets them, so counting them gave a false mismatch.
 - `refund_debt` on a statement stays information only; its text now says what it is (chargebacks and refunds the platform bore, collected by hand in providers).
 

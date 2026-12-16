@@ -1,7 +1,7 @@
 {
     "name": "bookings",
     "title": { "en": "Bookings", "ar": "الحجوزات" },
-    "version": "0.5.0",
+    "version": "0.5.1",
     "group": "Marketplace",
     "description": "Bookings with time slots: a provider's bookable services (duration, price before VAT), weekly hours with breaks and days off, computed slots, no double booking (locked under a transaction), one status machine (requested, accepted, rejected, cancelled, started, completed, no-show), optional online payment (slot held while paying, captured on accept, voided or refunded on reject or cancel), cancel window, reminders, events for reviews and loyalty. Needs providers.",
     "summary": "Customers book a time with a provider; the provider accepts or rejects.",

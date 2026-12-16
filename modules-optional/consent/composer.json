@@ -1,7 +1,7 @@
 {
     "name": "kit/consent",
     "description": "Privacy policy and terms versions users must accept: draft and publish, acceptance records as evidence, a gate on signed-in client routes, acceptance at sign-up.",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "autoload": {
         "psr-4": {
             "Modules\\Consent\\": "src/"

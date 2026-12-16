@@ -2,7 +2,7 @@
 
 The money foundation. Every module that records money (payments, commission, payouts, invoices, wallet credit, subscriptions) posts here, through one API. Amounts are integers in minor units (`App\Support\Money`); no float anywhere.
 
-**The platform holds no users' money** (lead, 2026-12-09). The gateway splits each payment: the provider's share and the platform's commission go straight to each side. This ledger is a record of who earned, owes and was paid what, reconciled against the gateway's settlements. It is not a stored-value balance, and no account here is money a user can spend or withdraw.
+**The platform holds no users' money**. The gateway splits each payment: the provider's share and the platform's commission go straight to each side. This ledger is a record of who earned, owes and was paid what, reconciled against the gateway's settlements. It is not a stored-value balance, and no account here is money a user can spend or withdraw.
 
 ## Install
 
@@ -84,7 +84,7 @@ Two named rules (`Rounding`), not install options. Record the rule and VAT rate 
 - `rate_part_half_up` (`Allocator::ratePart`): the rate-based part (commission, VAT) is rounded half-up to the minor unit; the other party gets the rest. The parts always add up to the total.
 - `remainder_to_first` (`Allocator::equal`): equal parts, the whole remainder to the first (100 in 3 is 34, 33, 33).
 - When the gateway reports the split it made, record the gateway's figures.
-- VAT is rounded on each line (`VatLine::fromNet` / `fromGross`, with a quantity); an invoice total is `VatLine::total($lines)`, the sum of the lines, never VAT on the total (lead, 2026-12-09). Rates are decimal strings (`"15"`), the project rate is `config('project.vat_rate')`.
+- VAT is rounded on each line (`VatLine::fromNet` / `fromGross`, with a quantity); an invoice total is `VatLine::total($lines)`, the sum of the lines, never VAT on the total. Rates are decimal strings (`"15"`), the project rate is `config('project.vat_rate')`.
 
 ## Conformance test
 

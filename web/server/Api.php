@@ -20,7 +20,7 @@ require_once __DIR__.'/ClaudeLog.php';
  */
 final class Api
 {
-    public const CALLS = ['session', 'catalog', 'check', 'preview', 'review', 'open', 'save', 'run-start', 'run-current', 'run-poll', 'run-log', 'run-cancel', 'recent', 'recent-forget', 'runs-old', 'runs-clean', 'runs-list', 'folders', 'run-open', 'ai-start', 'ai-watch', 'pick', 'doctor', 'skills', 'skills-install'];
+    public const CALLS = ['session', 'catalog', 'check', 'preview', 'review', 'open', 'save', 'dest-check', 'dest-make', 'run-start', 'run-current', 'run-poll', 'run-log', 'run-cancel', 'recent', 'recent-forget', 'runs-old', 'runs-clean', 'runs-list', 'folders', 'run-open', 'ai-start', 'ai-watch', 'pick', 'doctor', 'skills', 'skills-install'];
 
     /** Served page files: request path => [file in web/, Content-Type]. Nothing else is served. */
     public const PAGE_FILES = [
@@ -211,6 +211,8 @@ final class Api
                 'review' => $this->withTemp($this->plan($body), fn (string $file, string $out) => $this->review($file, $out)),
                 'open' => $this->remember($opened = $this->open($body), $opened['path']),
                 'save' => $this->remember($saved = $this->save($body), $saved['path']),
+                'dest-check' => $this->destCheck($body),
+                'dest-make' => $this->destMake($body),
                 'run-start' => $this->runStart($body),
                 'run-current' => $this->runs()->current(),
                 'run-poll' => $this->runs()->poll($body['run'] ?? null, $body['offset'] ?? 0, $this->os),
@@ -255,12 +257,151 @@ final class Api
             throw new UiError('E_PATH', 'Give "destination": the full path of the folder the project folder is made in.');
         }
         $folder = $this->paths->forProjectFolder($destination);
+        if (! self::canWriteIn($folder)) {
+            throw new UiError('E_PATH', 'The folder '.$folder.' cannot be written to. Choose a folder you can write to.');
+        }
         // The run installs a copy of the plan from its run folder (open already made the document's paths full).
 
 
         $started = $this->runs()->create($plan, $opened['path'], $folder, $folder.DIRECTORY_SEPARATOR.$project, ($body['replaceFailed'] ?? false) === true);
 
         return $this->remember($started, $opened['path']);
+    }
+
+    /**
+     * dest-check: can a project be made in this folder? The folder exists and may hold a project (the run-start rules), it
+     * can be written to, and the project folder is not taken. With a plan that passes its own check ("deep": true), the
+     * kit's dry run adds what only it knows: a path too deep for Windows, a target that exists. The answer lists
+     * "problems" ([{code, text, fix}]): none means the run may start. It creates nothing (a probe file is made and removed).
+     */
+    private function destCheck(array $body): array
+    {
+        $problems = [];
+        $add = function (string $code, string $text, string $fix) use (&$problems): void {
+            $problems[] = ['code' => $code, 'text' => $text, 'fix' => $fix];
+        };
+        $dest = $body['destination'] ?? null;
+        if (! is_string($dest) || trim($dest) === '') {
+            $add('E_DEST', 'No folder is chosen to create the project in.', 'Type the full path of a folder, or press Browse.');
+
+            return ['ok' => true, 'folder' => null, 'target' => null, 'problems' => $problems];
+        }
+        try {
+            $folder = $this->paths->forProjectFolder(trim($dest));
+        } catch (UiError $e) {
+            if (str_starts_with($e->getMessage(), 'Folder not found: ')) {
+                $canMake = $this->makeableParent(trim($dest)) !== null;
+                $add('E_DEST', 'The folder '.trim($dest).' does not exist.', $canMake ? 'Press "Create this folder" under Create it in on Project, or choose another folder with Browse.' : 'Make the folder first, or choose another one with Browse.');
+                $problems[0]['canMake'] = $canMake;
+            } else {
+                $add('E_DEST', $e->getMessage(), 'Choose another folder with Browse.');
+            }
+
+            return ['ok' => true, 'folder' => null, 'target' => null, 'problems' => $problems];
+        }
+        if (! self::canWriteIn($folder)) {
+            $add('E_DEST', 'The folder '.$folder.' cannot be written to.', 'Choose a folder you can write to, with Browse.');
+        }
+        $name = is_string($body['project'] ?? null) ? trim($body['project']) : '';
+        $target = null;
+        $unfinished = false;
+        if ($name !== '' && ! in_array($name, ['.', '..'], true) && ! preg_match('#[\\\\/:\x00]#', $name)) {
+            $target = $folder.DIRECTORY_SEPARATOR.$name;
+            if (file_exists($target)) {
+                $unfinished = is_file($target.DIRECTORY_SEPARATOR.'.kit-incomplete');
+                if (! $unfinished) {
+                    $add('E_DEST_TAKEN', 'A folder named '.$name.' is already in '.$folder.'.', 'Change the project name, or choose another folder.');
+                }
+            }
+        }
+        if ($problems === [] && ($body['deep'] ?? false) === true && $target !== null && ($body['plan'] ?? null) !== null) {
+            $dry = $this->withTemp($this->plan($body), fn (string $file) => $this->engine->run(
+                array_merge(['new', '--plan', $file, '--destination', $folder, '--dry-run', '--json'], $unfinished ? ['--replace-failed'] : []),
+                30,
+            ));
+            if (($dry['ok'] ?? false) !== true) {
+                foreach ($dry['errors'] ?? [] as $line) {
+                    $line = (string) $line;
+                    if (str_contains($line, 'too deep for Windows')) {
+                        $add('E_DEST_DEEP', $line, 'Choose a shorter folder, for example C:\\work.');
+                    } elseif (str_starts_with($line, 'Target already exists')) {
+                        $add('E_DEST_TAKEN', 'A folder named '.$name.' is already in '.$folder.'.', 'Change the project name, or choose another folder.');
+                    } else {
+                        $add('E_DEST', $line, '');
+                    }
+                }
+            }
+        }
+
+        return ['ok' => true, 'folder' => $folder, 'target' => $target, 'problems' => $problems];
+    }
+
+    /**
+     * The folder the typed path would be made in, when making it is allowed: one new level under a folder that exists and
+     * may hold a project (the same rules as the destination itself; a drive root does not). Null otherwise.
+     */
+    private function makeableParent(string $dest): ?string
+    {
+        $dest = rtrim(trim($dest), '\\/');
+        $name = basename($dest);
+        $parent = dirname($dest);
+        if ($dest === '' || $name === '' || $parent === $dest || $parent === '.' || file_exists($dest)) {
+            return null;
+        }
+        if (preg_match('#[<>:"|?*\x00-\x1f]#', $name) === 1 || str_starts_with($name, '.') || str_starts_with($name, '$') || preg_match('/[. ]$/', $name) === 1) {
+            return null;
+        }
+        try {
+            return $this->paths->forProjectFolder($parent);
+        } catch (UiError) {
+        }
+        // "C:\work": a drive's root cannot hold a project, but one new folder right under it can (the drive must be there).
+        $child = $this->paths->rootChild($dest);
+
+        return $child !== null && is_dir($child[0]) ? $child[0] : null;
+    }
+
+    /**
+     * dest-make: make the one missing folder of "Create it in", only when the person presses the button. The new folder
+     * must pass the destination rules too, else it is removed again.
+     *
+     * @return array<string, mixed>
+     */
+    private function destMake(array $body): array
+    {
+        $dest = $body['destination'] ?? null;
+        if (! is_string($dest) || trim($dest) === '') {
+            throw new UiError('E_PATH', 'No folder is given.');
+        }
+        $dest = rtrim(trim($dest), '\\/');
+        $parent = $this->makeableParent($dest);
+        if ($parent === null) {
+            throw new UiError('E_PATH', 'This folder cannot be made here: its parent folder must exist and may not be a drive root or a system folder.');
+        }
+        $target = rtrim($parent, '\\/').DIRECTORY_SEPARATOR.basename($dest);
+        if (! @mkdir($target, 0777) && ! is_dir($target)) {
+            throw new UiError('E_PATH', 'The folder could not be made. Check that you may write in '.$parent.'.');
+        }
+        try {
+            $folder = $this->paths->forProjectFolder($target);
+        } catch (UiError $e) {
+            @rmdir($target);
+            throw $e;
+        }
+
+        return ['ok' => true, 'folder' => $folder];
+    }
+
+    /** Whether a file can be made in the folder (a probe file, removed at once): is_writable() is unreliable for folders on Windows. */
+    private static function canWriteIn(string $folder): bool
+    {
+        $probe = rtrim($folder, '\\/').DIRECTORY_SEPARATOR.'.kit-ui-probe-'.bin2hex(random_bytes(4));
+        if (@file_put_contents($probe, 'x') === false) {
+            return false;
+        }
+        @unlink($probe);
+
+        return true;
     }
 
     /** run-open: opens the target of a run that ended done (Opener: folder, vscode, terminal or claude). */

@@ -11,6 +11,7 @@ use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Str;
+use App\Support\Postman\InlineRuleReader;
 
 /**
  * Generates a detailed Postman collection with full payloads, query params,
@@ -20,7 +21,7 @@ class PostmanCollectionCommand extends Command
 {
     protected $signature = 'postman:generate
                             {--output= : Output file path, from the app folder (default: the one ../.docs/*.postman_collection.json, else ../.docs/postman-collection.json)}
-                            {--name=Laravel Base API : Collection name}
+                            {--name=API : Collection name}
                             {--overlay=../.docs/postman-overlay.json : Hand-written fixes applied on every run}';
 
     /** @var array<string, array<string, mixed>> overlay entries by "METHOD uri" */
@@ -28,6 +29,14 @@ class PostmanCollectionCommand extends Command
 
     /** @var list<string> */
     private array $overlayUsed = [];
+
+    private ?InlineRuleReader $inlineReader = null;
+
+    /** @var array<string, array{rules: array<string, string>, complete: bool, source: string}|null> */
+    private array $inlineCache = [];
+
+    /** @var array{0: string, 1: string}|null */
+    private ?array $phoneSample = null;
 
     protected $description = 'Generate a detailed Postman collection with full payloads and filter params';
 
@@ -389,13 +398,59 @@ class PostmanCollectionCommand extends Command
             $url['variable'] = $variables;
         }
 
-        # Add query params for GET (index) endpoints
-        if ($method === 'GET' && $this->isIndexRoute($route)) {
-            $url['query'] = $this->getIndexQueryParams($route);
-            $url['raw'] .= '?'.collect($url['query'])->map(fn ($q) => $q['key'].'='.$q['value'])->implode('&');
+        # Query params: the list parameters of an index route and every field the route validates (a GET has no body).
+        $query = $this->queryParams($route, $method);
+        if ($query !== []) {
+            $url['query'] = $query;
+            $url['raw'] .= '?'.collect($query)->map(fn ($q) => $q['key'].'='.$q['value'])->implode('&');
         }
 
         return $url;
+    }
+
+    /** @return array<int, array<string, mixed>> */
+    private function queryParams(Route $route, string $method): array
+    {
+        if ($method !== 'GET') {
+            return [];
+        }
+        $params = $this->isIndexRoute($route) ? $this->getIndexQueryParams($route) : [];
+        $keys   = array_column($params, 'key');
+        foreach ($this->ruleQueryParams($route) as $param) {
+            if (! in_array($param['key'], $keys, true)) {
+                $params[] = $param;
+            }
+        }
+
+        return $params;
+    }
+
+    /**
+     * One query parameter for each field the route validates; a required one is switched on, the others are off.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private function ruleQueryParams(Route $route): array
+    {
+        $rules      = $this->resolveValidationRules($route);
+        $attributes = $rules === [] ? [] : $this->resolveValidationAttributes($route);
+        $params     = [];
+        foreach ($rules as $field => $rule) {
+            if (Str::contains($field, '.')) {
+                continue;
+            }
+            $isArray = Str::contains($rule, 'array');
+            $value   = $isArray ? $this->guessValueFromRules($field, $rules[$field.'.*'] ?? 'integer') : $this->guessValueFromRules($field, $rule);
+            $required = Str::contains($rule, 'required') && ! Str::contains($rule, ['sometimes', 'required_with', 'required_without', 'required_if', 'required_unless']);
+            $params[] = [
+                'key'         => $isArray ? $field.'[]' : $field,
+                'value'       => is_bool($value) ? ($value ? 'true' : 'false') : (string) $value,
+                'description' => ($attributes[$field] ?? $this->humanizeField($field)).' ('.($required ? 'required' : 'optional').'): '.$rule,
+                'disabled'    => ! $required,
+            ];
+        }
+
+        return $params;
     }
 
     private function isIndexRoute(Route $route): bool
@@ -555,14 +610,27 @@ class PostmanCollectionCommand extends Command
     }
 
     /**
-     * @return array{example: array<string, mixed>, multipart: bool, formdata: array<int, array<string, mixed>>, rules: array<string, string>, attributes: array<string, string>}
+     * @return array{example: array<string, mixed>, multipart: bool, formdata: array<int, array<string, mixed>>, rules: array<string, string>, attributes: array<string, string>, undetected: bool, incomplete: bool}
      */
     private function getBodyDefinition(Route $route): array
     {
-        $rules   = $this->resolveValidationRules($route);
-        $example = $rules !== []
-            ? $this->buildExampleFromRules($rules)
-            : $this->guessBody($route->getName() ?? '', $route->uri());
+        $rules      = $this->resolveValidationRules($route);
+        $undetected = false;
+        if ($rules !== []) {
+            $example = $this->buildExampleFromRules($rules);
+        } else {
+            $example = $this->guessBody($route->getName() ?? '', $route->uri());
+            if ($example === null) {
+                $example    = [];
+                $undetected = true;
+            }
+        }
+        // A controller method may state its own example for rules the exporter cannot read (a list built at run time).
+        $stated = $this->statedExample($route);
+        if ($stated !== null) {
+            $example    = $stated;
+            $undetected = false;
+        }
         $multipart = collect($rules)->contains(fn (string $rule): bool => $this->isMultipartRule($rule));
 
         return [
@@ -571,9 +639,37 @@ class PostmanCollectionCommand extends Command
             'formdata'   => $multipart ? $this->buildFormData($rules) : [],
             'rules'      => $rules,
             'attributes' => $this->resolveValidationAttributes($route),
+            'undetected' => $undetected,
+            'incomplete' => $stated === null && $rules !== [] && ($this->inlineRules($route)['complete'] ?? true) === false,
         ];
     }
 
+    /**
+     * The example body a controller method states in its doc comment, one line: `@postman-body {"source_type":"booking"}`.
+     * For rules whose allowed values are built at run time, which the exporter cannot read. Null when there is none.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function statedExample(Route $route): ?array
+    {
+        $controller = $route->getAction()['controller'] ?? null;
+        if (! is_string($controller)) {
+            return null;
+        }
+        [$class, $method] = array_pad(explode('@', $controller, 2), 2, '__invoke');
+
+        try {
+            $doc = (new \ReflectionMethod($class, $method))->getDocComment();
+        } catch (\Throwable) {
+            return null;
+        }
+        if (! is_string($doc) || preg_match('/@postman-body\s+(\{.*\})\s*$/m', $doc, $found) !== 1) {
+            return null;
+        }
+        $decoded = json_decode($found[1], true);
+
+        return is_array($decoded) ? $decoded : null;
+    }
     private function resolveFromFormRequest(Route $route): array
     {
         $rules = $this->resolveValidationRules($route);
@@ -601,7 +697,7 @@ class PostmanCollectionCommand extends Command
         $requestClass = $this->resolveFormRequestClass($route);
 
         if (! $requestClass) {
-            return [];
+            return $this->inlineRules($route)['rules'] ?? [];
         }
 
         try {
@@ -619,6 +715,48 @@ class PostmanCollectionCommand extends Command
         } catch (\Throwable) {
             return [];
         }
+    }
+
+    /**
+     * The rules a controller method writes inline, read from its source (no FormRequest class on the route).
+     *
+     * @return array{rules: array<string, string>, complete: bool, source: string}|null
+     */
+    private function inlineRules(Route $route): ?array
+    {
+        $key = $route->uri().'|'.implode(',', $route->methods());
+        if (array_key_exists($key, $this->inlineCache)) {
+            return $this->inlineCache[$key];
+        }
+
+        $controller = $route->getAction()['controller'] ?? null;
+        $result     = null;
+        if (is_string($controller) && Str::contains($controller, '@')) {
+            [$class, $method] = explode('@', $controller, 2);
+            $read = ($this->inlineReader ??= new InlineRuleReader)->read($class, $method);
+            if ($read !== null) {
+                $rules = $this->normalizeRules($read['rules']);
+                if (($route->getActionMethod() ?? '') === 'update') {
+                    $rules = array_map(fn (string $r): string => preg_replace('/(^|\|)required(?=\||$)/', '$1sometimes', $r), $rules);
+                }
+                $result = ['rules' => $rules, 'complete' => $read['complete'], 'source' => $class.'@'.$method];
+            }
+        } elseif (is_string($controller)) {
+            $read = ($this->inlineReader ??= new InlineRuleReader)->read($controller, '__invoke');
+            if ($read !== null) {
+                $result = ['rules' => $this->normalizeRules($read['rules']), 'complete' => $read['complete'], 'source' => $controller.'@__invoke'];
+            }
+        }
+
+        return $this->inlineCache[$key] = $result;
+    }
+
+    /** The controller method that handles the route, for the note on an endpoint whose rules cannot be read. */
+    private function controllerSource(Route $route): string
+    {
+        $controller = $route->getAction()['controller'] ?? null;
+
+        return is_string($controller) ? (Str::contains($controller, '@') ? $controller : $controller.'@__invoke') : 'its controller';
     }
 
     /**
@@ -773,13 +911,39 @@ class PostmanCollectionCommand extends Command
     private function buildExampleFromRules(array $rules): array
     {
         $body = [];
-        foreach ($rules as $field => $ruleString) {
+        foreach ($this->exampleFields($rules) as $field => $ruleString) {
             $body[$field] = $this->guessValueFromRules($field, $ruleString);
+            if (preg_match('/(^|\\|)confirmed(\\||:|$)/', $ruleString) === 1) {
+                $body[$field.'_confirmation'] = $body[$field];
+            }
         }
 
         return $this->nestDottedKeys($body);
     }
 
+    /**
+     * The fields an example body carries: the required ones, and the conditionally required ones (`required_without:phone`). An optional field with a made-up value can break a
+     * request that works without it (a coupon code sent to an app with no coupons), so it is left out and the
+     * description lists it. A body whose fields are all optional keeps them all, and a field inside an array
+     * (`items.*.id`) follows the field it belongs to.
+     *
+     * @param  array<string, string>  $rules
+     * @return array<string, string>
+     */
+    private function exampleFields(array $rules): array
+    {
+        $required = [];
+        foreach ($rules as $field => $ruleString) {
+            if (! str_contains($field, '.') && preg_match('/(^|\\|)required(_(if|unless|with|with_all|without|without_all))?(:|\\||$)/', $ruleString) === 1) {
+                $required[$field] = true;
+            }
+        }
+        if ($required === []) {
+            return $rules;
+        }
+
+        return array_filter($rules, fn (string $ruleString, string $field): bool => isset($required[explode('.', $field)[0]]), ARRAY_FILTER_USE_BOTH);
+    }
     /**
      * @param  array<string, string>  $rules
      * @return array<int, array<string, mixed>>
@@ -812,6 +976,21 @@ class PostmanCollectionCommand extends Command
 
     private function guessValueFromRules(string $field, string $rules): mixed
     {
+        # A value the rule itself allows: the first of in:a,b,c.
+        if (preg_match('/(?:^|\\|)in:([^|]+)/', $rules, $in) === 1) {
+            $first = explode(',', $in[1])[0];
+
+            return is_numeric($first) ? $first + 0 : $first;
+        }
+        if (Str::endsWith($field, 'phone_code')) {
+            return $this->phoneSample()[0];
+        }
+        if (Str::contains($rules, 'custom:MobileNumber') || (Str::contains($field, 'phone') && ! Str::contains($rules, ['integer', 'numeric']))) {
+            return $this->phoneSample()[1];
+        }
+        if (preg_match('/date_format:([^|]+)/', $rules, $format) === 1) {
+            return now()->addDay()->setTime(10, 0)->format($format[1]);
+        }
         if (Str::contains($rules, 'boolean')) {
             return true;
         }
@@ -831,14 +1010,11 @@ class PostmanCollectionCommand extends Command
             return 'https://example.com';
         }
         if (Str::contains($rules, 'date')) {
-            return '2024-01-01';
+            return Str::contains($field, 'birth') ? '1990-01-15' : now()->addDay()->setTime(10, 0)->format('Y-m-d H:i');
         }
 
         if (Str::contains($field, 'password')) {
             return 'Password123!';
-        }
-        if (Str::contains($field, 'phone')) {
-            return '1234567890';
         }
         if (Str::contains($field, 'name')) {
             return 'Example Name';
@@ -877,6 +1053,35 @@ class PostmanCollectionCommand extends Command
         return 'value';
     }
 
+    /**
+     * A phone number the app accepts: [country code, national number]. Taken from the app's own phone rules (the first accepted
+     * country, a number that matches its pattern), so the example never drifts from what validation allows.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function phoneSample(): array
+    {
+        if ($this->phoneSample !== null) {
+            return $this->phoneSample;
+        }
+        $sample = ['966', '512345678'];
+        $rules  = 'Modules\\Verification\\Support\\PhoneRules';
+        if (class_exists($rules)) {
+            $code = $rules::default();
+            foreach ([9, 8, 10, 7, 11] as $length) {
+                foreach (['5', '50', '51', '55', '7', '77', '1', '10', '11', '12', '9', '6', '3', '4', '2', '8'] as $prefix) {
+                    $candidate = substr($prefix.'123456789012', 0, $length);
+                    if (preg_match($rules::pattern($code), $candidate) === 1) {
+                        return $this->phoneSample = [$code, $candidate];
+                    }
+                }
+            }
+            $sample = [$code, $sample[1]];
+        }
+
+        return $this->phoneSample = $sample;
+    }
+
     private function nestDottedKeys(array $flat): array
     {
         $nested = [];
@@ -902,7 +1107,8 @@ class PostmanCollectionCommand extends Command
         return $nested;
     }
 
-    private function guessBody(string $name, string $uri): array
+    /** A body for the few routes the exporter knows by name; null when it knows nothing (the collection then says so, it never invents a field). */
+    private function guessBody(string $name, string $uri): ?array
     {
         # ── Admin Auth ────────────────────────────────────────────────────────
         if (Str::contains($name, 'auth.login')) {
@@ -912,8 +1118,8 @@ class PostmanCollectionCommand extends Command
             return [
                 'full_name'             => 'John Doe',
                 'email'                 => 'john@example.com',
-                'phone'                 => '1234567890',
-                'phone_code'            => '20',
+                'phone'                 => $this->phoneSample()[1],
+                'phone_code'            => $this->phoneSample()[0],
                 'password'              => 'Password123!',
                 'password_confirmation' => 'Password123!',
                 'device_id'             => 'device-uuid-123',
@@ -994,8 +1200,8 @@ class PostmanCollectionCommand extends Command
             ] + $geo + [
                 'lat'        => 30.0444,
                 'lng'        => 31.2357,
-                'phone'      => '1234567890',
-                'phone_code' => '20',
+                'phone'      => $this->phoneSample()[1],
+                'phone_code' => $this->phoneSample()[0],
                 'is_default' => true,
                 'notes'      => 'Ring the doorbell twice',
             ];
@@ -1041,7 +1247,7 @@ class PostmanCollectionCommand extends Command
             return [];
         }
 
-        return ['key' => 'value'];
+        return null;
     }
 
     private function buildDescription(Route $route): string
@@ -1071,6 +1277,10 @@ class PostmanCollectionCommand extends Command
             $lines[] = $definition['multipart']
                 ? 'Send as `multipart/form-data`. Select a local file for fields marked as `file`.'
                 : 'Send as `application/json`.';
+            if ($definition['incomplete']) {
+                $lines[] = '';
+                $lines[] = 'Some rules are written in a way the exporter cannot read (a variable or a call): check `'.$this->controllerSource($route).'` for the full list.';
+            }
             $lines[] = '';
             $lines[] = '**Field documentation:**';
             foreach ($definition['rules'] as $field => $rules) {
@@ -1082,20 +1292,23 @@ class PostmanCollectionCommand extends Command
                 );
             }
         } else {
-            if ($definition['example'] === []) {
+            if ($definition['undetected']) {
+                $lines[] = 'The accepted fields could not be read from the code, so the body is empty. Read `'.$this->controllerSource($route).'` for them.';
+            } elseif ($definition['example'] === []) {
                 $lines[] = 'No fields. Send an empty JSON object `{}`.';
             } else {
-                $lines[] = 'Example payload is included in the request body. No FormRequest validation rules were detected.';
+                $lines[] = 'Example payload is included in the request body. The rules of this route could not be read, so the fields are the ones written by hand in the exporter for it: check '.$this->controllerSource($route).'.';
                 foreach ($this->flattenExample($definition['example']) as $field => $example) {
                     $lines[] = $this->describeField($field, 'not specified', null, $example);
                 }
             }
         }
 
-        if ($method === 'GET' && $this->isIndexRoute($route)) {
+        $query = $this->queryParams($route, (string) $method);
+        if ($query !== []) {
             $lines[] = '';
             $lines[] = '**Query parameters:**';
-            foreach ($this->getIndexQueryParams($route) as $parameter) {
+            foreach ($query as $parameter) {
                 $required = ($parameter['disabled'] ?? false) ? 'optional' : 'supported';
                 $lines[]  = '- `'.$parameter['key'].'` — '.$parameter['description']." ({$required})";
             }

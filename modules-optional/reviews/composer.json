@@ -1,7 +1,7 @@
 {
     "name": "kit/reviews",
     "description": "Ratings and reviews: stars (one overall or several admin-managed criteria) on a reviewed model after a completed source such as a booking, one review per source, a creation and edit window, moderation, one provider reply, stored averages kept correct under concurrent writes.",
-    "version": "0.2.0",
+    "version": "0.2.1",
     "autoload": {
         "psr-4": {
             "Modules\\Reviews\\": "src/"

@@ -1,7 +1,7 @@
 {
     "name": "social-login",
     "title": { "en": "Google and Apple sign-in", "ar": "الدخول بجوجل وآبل" },
-    "version": "0.1.0",
+    "version": "0.1.1",
     "group": "Accounts and sign-in",
     "description": "Sign in with Google and Apple on mobile apps and the web: the app sends the provider's ID token with a nonce from this server, the server verifies it itself (signature against the provider's published keys, issuer, audience, expiry, nonce, verified email) and answers with identity's own sign-in payload. A signed-in user links and unlinks providers. Apple refresh tokens are revoked on account deletion and unlink when the Apple key is set. Limits: no web redirect or authorization-code sign-in, no Apple server-to-server notifications, no other providers, admin accounts never sign in this way.",
     "summary": "People sign in to the app with their Google or Apple account.",

@@ -1,7 +1,7 @@
 {
   "name": "support-tickets",
   "title": { "en": "Support tickets", "ar": "تذاكر الدعم" },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "group": "Pages and content",
   "description": "A signed-in user asks the platform's support team for help and gets answers in a thread: category, priority, status, files and an optional related record. Staff work from a filtered inbox with assigning, replies and internal notes the user never sees. Sends notifications when notifications is installed. There is no realtime: the app reads the ticket again.",
   "summary": "Users ask support for help and get answers in a thread; staff work from an inbox.",

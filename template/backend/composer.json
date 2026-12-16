@@ -2,7 +2,7 @@
     "$schema": "https://getcomposer.org/schema.json",
     "name": "asas/laravel-base",
     "type": "project",
-    "description": "Enterprise-grade Laravel 13 API base with Clean Architecture, CQRS-light, and production-ready infrastructure.",
+    "description": "Laravel 13 API started with Asas.",
     "keywords": [
         "laravel",
         "api",

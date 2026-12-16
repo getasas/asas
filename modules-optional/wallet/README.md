@@ -4,7 +4,7 @@ In-app credit on the ledger. Money is an integer in minor units (halalas, cents,
 
 ## Credit only, never cash
 
-The platform holds no users' money (lead, 2026-12-09): payments go through gateway split payouts. This wallet is **non-cash credit**: compensation, promotions, a refund given as credit. It is spent inside the app and **never withdrawn, transferred or paid out**. There is no cash option, on purpose: a stored-value balance that users fund with money or withdraw can need a SAMA licence in Saudi Arabia. The module is off in every preset; turn it on only for credit like the above, and check with the client's legal adviser before anything that looks like a top-up.
+The platform holds no users' money: payments go through gateway split payouts. This wallet is **non-cash credit**: compensation, promotions, a refund given as credit. It is spent inside the app and **never withdrawn, transferred or paid out**. There is no cash option, on purpose: a stored-value balance that users fund with money or withdraw can need a SAMA licence in Saudi Arabia. The module is off in every preset; turn it on only for credit like the above, and check with the client's legal adviser before anything that looks like a top-up.
 
 ## Install
 
