@@ -15,12 +15,15 @@ This guide goes from nothing to a running project. It was followed on Windows 11
 ## 2. Install
 
 ```sh
+composer global config repositories.asas vcs https://github.com/getasas/asas
 composer global require "asas/asas:~1.0@beta"
 ```
 
+The first line tells Composer to get Asas from GitHub.
+
 Write `~1.0`, not `^1.0`. On Windows, Composer runs through `cmd`, which drops the `^` even in PowerShell and even inside quotes; Composer then fails with "exact version match". `~1.0@beta` means the same range (1.0 up to, not including, 2.0) and works in PowerShell, `cmd`, Git Bash, zsh and bash.
 
-From version 1.0.0, when Asas is no longer a beta, the short line is enough: `composer global require asas/asas`.
+From version 1.0.0, when Asas is no longer a beta, the version part goes: `composer global require asas/asas`.
 
 ## 3. Put `asas` on your PATH
 
@@ -76,7 +79,22 @@ Other ways to choose features:
 - `asas wizard` asks the same questions in the terminal.
 - `asas catalog` lists everything a project can have, and `asas new --help` lists the flags (`--module`, `--without`, `--option`, `--preset bare`, `--workspace none`).
 
+**Keep the project folder short on Windows.** Windows stops a path at 260 characters, and git then fails at the end of the install with "Filename too long". The longest path in a project is about 110 characters, so the folder the project is made in, with the project name, may be about 148 characters at most (`asas` works out the exact number, and refuses before it creates anything). A folder such as `C:\work` is fine. If you need a long folder, turn on Windows long paths (the `LongPathsEnabled` setting) and run `git config --global core.longpaths true`; `asas` only reads these two settings and never changes them. Mac and Linux have no such limit here.
+
+**The page also saves your plan as a file**, so the project can be made again. It suggests `Documents\<project>.json` in your home folder (the "Save the plan to" field on Review); Browse picks another folder. It is not part of the project and Asas never deletes it.
+
 When it ends you have a folder with `backend/` (a Laravel 13 API), `.claude/` (rules and skills for Claude Code), `.docs/`, `gitship/` and `CLAUDE.md`, in a git repository with one commit.
+
+### Add a module later, and see where a project stands
+
+Inside the project folder (or with `--project <folder>`):
+
+```sh
+asas add favorites     # adds the module; run its migrations afterwards, as it tells you
+asas status            # what the project has, which files you edited, what Asas has that the project does not
+```
+
+`asas catalog` lists the names. `asas add` makes its own commit.
 
 ## 6. Run it
 
@@ -143,23 +161,31 @@ Run `asas install-skills` after an update: the skills in your Claude folder are 
 
 ```sh
 composer global remove asas/asas
+composer global config --unset repositories.asas
 ```
 
-Then delete what Asas left, if you do not want it:
+The second line removes the GitHub address from Composer's settings. Then delete what Asas left, if you do not want it:
 
 - the two skills `start-laravel-app` and `brd-to-plan` in your Claude skills folder;
 - the logs of past installs made with `asas ui` and `asas wizard`: `%LOCALAPPDATA%\Asas` on Windows, `~/.local/state/asas` on Mac and Linux;
+- the plan files the page saved, by default `Documents\<project>.json` in your home folder (the page shows the path on Review);
 - the cache of PHP packages that makes the next project start faster: `%LOCALAPPDATA%\Asas\cache` on Windows, `~/.cache/asas` on Mac and Linux (`KIT_CACHE` moves it).
 
 Projects you created with Asas are not touched: they do not need Asas to run.
+
+### Delete a project you made
+
+On Windows use Explorer, or `rd /s /q <project folder>` in `cmd`. Inside `backend/vendor/kit/` the project has links to `backend/modules/`. A delete tool that follows links, such as `rm -rf` from a Unix shell on Windows, can reach through them and delete the module files too, so do not use it. PowerShell's `Remove-Item` stops on git's read-only files ("Access to the path ... is denied"); `rd /s /q` does not. On Mac and Linux `rm -rf <project folder>` is fine.
 
 ## When something fails
 
 | What you see | What to do |
 |---|---|
 | `asas` is not found | Add Composer's global `bin` folder to your PATH (step 3), then open a new terminal. |
-| Composer says "requires asas/asas 1.0@beta (exact version match)" | Your line has `^1.0`: Windows drops the `^`. Use `composer global require "asas/asas:~1.0@beta"`. |
+| Composer says it cannot find the package `asas/asas` | Run the `composer global config repositories.asas vcs ...` line of section 2 first: it tells Composer where Asas lives. |
+| Composer says "requires asas/asas 1.0@beta (exact version match)" | Your line has `^1.0`: Windows drops the `^`. Use `composer global require "asas/asas:~1.0@beta"` (after the `composer global config repositories.asas ...` line in section 2). |
 | `asas doctor` shows `FAIL` | Read the line: it says what is missing and how to fix it. Open a new terminal after the fix. |
+| `asas new` says the project folder is too deep for Windows | Choose a shorter folder (for example `C:\work`), as the message says. |
 | `asas new` stops part-way | The folder has a `.kit-incomplete` marker. Run the same command again with `--replace-failed`, which deletes that unfinished folder first. |
 | `asas ui` says the port is busy | Run `asas ui --port 8899`, or any free port. |
 | `migrate` says connection refused or access denied | MySQL is not running, or `DB_*` in `backend/.env` is wrong. |

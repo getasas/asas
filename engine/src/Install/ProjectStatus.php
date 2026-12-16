@@ -102,6 +102,17 @@ final class ProjectStatus
         ];
     }
 
+    /** "1.0.0 (abc1234)"; the commit is left out when the kit is not a git checkout (a Composer install has none to name). */
+    private static function kitLabel(mixed $version, mixed $commit): string
+    {
+        $label = is_string($version) && $version !== '' ? $version : '?';
+        if (is_string($commit) && $commit !== '' && $commit !== Adopter::UNKNOWN) {
+            $label .= ' ('.$commit.')';
+        }
+
+        return $label;
+    }
+
     /**
      * The same report as plain lines.
      *
@@ -111,7 +122,7 @@ final class ProjectStatus
     public static function lines(array $s): array
     {
         $out = [];
-        $out[] = "Project {$s['project']}: created with kit ".($s['createdWith']['version'] ?? '?').' ('.($s['createdWith']['commit'] ?? '?')."); the kit is now {$s['kit']['version']} ({$s['kit']['commit']})";
+        $out[] = "Project {$s['project']}: created with kit ".self::kitLabel($s['createdWith']['version'] ?? null, $s['createdWith']['commit'] ?? null).'; the kit is now '.self::kitLabel($s['kit']['version'] ?? null, $s['kit']['commit'] ?? null);
         $out[] = '';
         $out[] = 'Installed:';
         foreach ($s['installed'] as $i) {

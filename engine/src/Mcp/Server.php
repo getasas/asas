@@ -30,7 +30,7 @@ final class Server
     /** The revisions with the `initialize` handshake this server speaks, newest first. */
     public const LEGACY = ['2025-11-25', '2025-06-18'];
 
-    public const NAME = 'starter-kit';
+    public const NAME = 'asas';
 
     /** The longest line read: a plan is at most 1 MB of text, sent inside a JSON string. */
     public const MAX_LINE = 8388608;

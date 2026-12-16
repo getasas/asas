@@ -14,7 +14,7 @@ Find them once, then say "`<kit>`" for the command and "the kit folder" for its 
 1. The current folder has `engine/bin/kit`: this is the kit's own repository. `<kit>` is `php engine/bin/kit`; the kit folder is the current folder.
 2. Else `asas --version` works: `<kit>` is `asas`; the kit folder is what `asas path` prints.
 3. Else `kit --version` works: `<kit>` is `kit`; the kit folder is what `kit path` prints.
-4. None works: tell the user to install it with `composer global require "asas/asas:~1.0@beta"` (then `asas doctor` says what else is missing), and stop.
+4. None works: tell the user to install it with `composer global config repositories.asas vcs https://github.com/getasas/asas` and then `composer global require "asas/asas:~1.0@beta"` (then `asas doctor` says what else is missing), and stop.
 
 Every path below that has no folder in front (`catalog.index.json`, `docs/...`, `modules-optional/...`) is inside the kit folder: read it by its full path. Never write anything inside the kit folder: with Composer it lies in `vendor/` and is replaced at every update. The plan goes next to the BRD (or where the user says), never in the kit folder.
 

@@ -169,9 +169,22 @@ final class Doctor
     {
         $php = $this->runner->find(DIRECTORY_SEPARATOR === '\\' ? 'php.exe' : 'php') ?? $this->runner->find('php');
 
-        return $php !== null
-            ? self::check('php-path', '`php` on the PATH', 'ok', $php)
-            : self::check('php-path', '`php` on the PATH', 'warn', 'No `php` command was found on the PATH.', 'Add the folder of php to the PATH (Herd does it for you), open a new terminal. A project\'s artisan commands and Claude Code hooks call `php`.');
+        if ($php !== null) {
+            // Two PHP versions on one machine are common (Composer's PHP is not always the one on the PATH): say which does what.
+            $running = intdiv($this->phpVersionId, 10000).'.'.intdiv($this->phpVersionId % 10000, 100);
+            [$code, $lines] = $this->runner->capture([$php, '-r', 'echo PHP_MAJOR_VERSION.".".PHP_MINOR_VERSION;']);
+            $onPath = $code === 0 ? trim((string) ($lines[0] ?? '')) : '';
+            if (preg_match('/^\d+\.\d+$/', $onPath) === 1 && version_compare($onPath, '8.3', '<')) {
+                return self::check('php-path', '`php` on the PATH', 'warn', $php.' is PHP '.$onPath.', older than 8.3. '.Program::name().' runs on PHP '.$running.', but the project it makes and its commands use this one.', 'Put a PHP 8.3 or newer first on the PATH (Herd does it for you), then open a new terminal.');
+            }
+            if (preg_match('/^\d+\.\d+$/', $onPath) === 1 && $onPath !== $running) {
+                return self::check('php-path', '`php` on the PATH', 'ok', $php.' (PHP '.$onPath.'). '.Program::name().' itself runs on PHP '.$running.'; the project it makes and its commands use the `php` on the PATH, so both must be 8.3 or newer.');
+            }
+
+            return self::check('php-path', '`php` on the PATH', 'ok', $php);
+        }
+
+        return self::check('php-path', '`php` on the PATH', 'warn', 'No `php` command was found on the PATH.', 'Add the folder of php to the PATH (Herd does it for you), open a new terminal. A project\'s artisan commands and Claude Code hooks call `php`.');
     }
 
     private function claude(): array

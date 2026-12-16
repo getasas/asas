@@ -51,7 +51,7 @@ final class DoctorCommand extends Command
         }
         $output->writeln('', $raw);
         $output->writeln($result['ok']
-            ? 'Everything the kit needs is here. Run `'.Program::command('ui').'` to open the page.'
+            ? 'Everything the kit needs is here. Run `'.Program::command().'` to open the page.'
             : 'Fix the lines marked FAIL, open a new terminal, and run `'.Program::command('doctor').'` again.', $raw);
 
         return $result['ok'] ? Command::SUCCESS : Command::FAILURE;

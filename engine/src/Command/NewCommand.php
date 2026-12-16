@@ -13,6 +13,7 @@ use Kit\Project\DryRun;
 use Kit\Project\NewProjectInput;
 use Kit\Project\NewProjectPreparer;
 use Kit\Project\NewProjectRefused;
+use Kit\Project\PathLimit;
 use Kit\Support\Json;
 use Kit\Support\LocalDate;
 use Kit\Support\Ps;
@@ -75,6 +76,11 @@ final class NewCommand extends Command
             }
             $in = $this->input($input);
             $prepared = (new NewProjectPreparer(Paths::kitRoot(), (string) getcwd()))->prepare($in);
+            // Before anything is created: on Windows a folder that is too deep fails at git, at the very end (PathLimit).
+            $deep = PathLimit::refusal(Paths::kitRoot(), $prepared->target, $prepared->modules);
+            if ($deep !== null) {
+                throw new NewProjectRefused([$deep], [$deep], $prepared->warnings);
+            }
         } catch (NewProjectRefused $e) {
             $this->refusalEvent($events, $e->errors, $e->warnings, $e->errorCode);
 

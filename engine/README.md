@@ -1,6 +1,6 @@
 # Kit engine (PHP)
 
-The cross-platform engine of Asas. It runs as `asas` when installed with Composer (`composer global require "asas/asas:~1.0@beta"`), and as `kit` in the kit's own repository (`php engine/bin/kit ...`); texts and `--version` say which. `asas` with nothing after it opens the web page when a person is at a terminal; `asas doctor` checks this machine and says how to fix what is missing; `asas path` prints the kit's folder (the Claude skills use it); `asas update-self` tells a Composer install to run `composer global update asas/asas`.
+The cross-platform engine of Asas. It runs as `asas` when installed with Composer (`composer global config repositories.asas vcs https://github.com/getasas/asas`, then `composer global require "asas/asas:~1.0@beta"`), and as `kit` in the kit's own repository (`php engine/bin/kit ...`); texts and `--version` say which. `asas` with nothing after it opens the web page when a person is at a terminal; `asas doctor` checks this machine and says how to fix what is missing; `asas path` prints the kit's folder (the Claude skills use it); `asas update-self` tells a Composer install to run `composer global update asas/asas`.
 
 Needs PHP 8.3 or newer with `json` and `mbstring`. No composer step for users: `vendor/` is committed (production packages only).
 
@@ -189,7 +189,7 @@ The kit as a local MCP server over stdio, for an agent that cannot run a shell.
 - Tools: `catalog`, `plan_check`, `preview`, `create` (starts a detached `kit new` in the runs folder of `kit ui` and the wizard, with the same lock and events), `run_status` (events since a `cursor`), `run_cancel`. The designed `add`, `status`, `brd_text` and `quote_check` are not built.
 - Safety: only folders given with `--allow` (home and the kit folder are not added); the page's path rules, but only inside those folders (no "any folder" there); no tool reaches git; no tool writes a plan file; `create` refuses an inline plan that carries `acknowledged` (`E_ACK_INLINE`) and runs the command line's own check first (`E_ACK` and the rest).
 - Protocol: the handshake of revisions `2025-11-25` and `2025-06-18`, and the per-request metadata of `2026-07-28`. stdout carries protocol messages only; logs go to stderr. `engine/bin/kit` sets `COLUMNS` and `LINES` for `mcp`, so Symfony does not read the server's stdin on Windows.
-- A client entry: `{"mcpServers": {"starter-kit": {"command": "php", "args": ["<kit>/engine/bin/kit", "mcp", "--allow", "<projects folder>"]}}}`. No real client was connected yet.
+- A client entry: `{"mcpServers": {"asas": {"command": "php", "args": ["<kit>/engine/bin/kit", "mcp", "--allow", "<projects folder>"]}}}`. No real client was connected yet.
 
 ## kit install-skills, kit update-self
 

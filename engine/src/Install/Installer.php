@@ -51,6 +51,9 @@ final class Installer
     /** @var list<string> the first-run steps of the project README (Handover::firstRun), plus the demo-data one */
     private array $firstRun = [];
 
+    /** The end of what the running command printed: a failed git is explained from it (a path too long for Windows). */
+    private string $lastOutput = '';
+
     private readonly LocalDate $localDate;
 
     /** @var list<string> */
@@ -568,8 +571,10 @@ final class Installer
         $exclude = $p->target.DIRECTORY_SEPARATOR.'.git'.DIRECTORY_SEPARATOR.'info'.DIRECTORY_SEPARATOR.'exclude';
         Fs::mkdir(dirname($exclude));
         file_put_contents($exclude, '/'.self::MARKER."\n", FILE_APPEND);
-        $this->run([$git, 'add', '-A'], $p->target);
-        $this->run([$git, 'commit', '-m', 'chore: initial project from Asas v'.$this->kitVersion()], $p->target);
+        // Quiet on purpose: no "create mode" line for every file, and no line-ending warning from the person's git settings.
+        // The -c is for this one command: their git config is not touched. A real git error still reaches the log and the screen.
+        $this->run([$git, '-c', 'core.safecrlf=false', 'add', '-A'], $p->target);
+        $this->run([$git, '-c', 'core.safecrlf=false', 'commit', '-q', '-m', 'chore: initial project from Asas v'.$this->kitVersion()], $p->target);
         // Enabled after the first commit: the template is the reference, only later changes are checked.
         if (file_exists($p->target.DIRECTORY_SEPARATOR.'.githooks')) {
             $this->run([$git, 'config', 'core.hooksPath', '.githooks'], $p->target);
@@ -581,20 +586,26 @@ final class Installer
     {
         $this->say('');
         $this->say("Project ready: {$p->target}", 'ok');
+        // How to run the project first: the same steps as the page's Done screen and .docs/getting-started.md (Handover::firstRun).
+        // The git remotes and the ship script come last, and only when the project has the piece that uses them.
         $this->say('Next:');
         $this->say("  cd {$p->target}");
+        foreach ($this->firstRun as $i => $step) {
+            $this->say('  '.($i + 1).'. '.str_replace('**', '', $step));
+        }
         $vars = Options::vars($p->modules, $p->options);
-        $this->say('  git remote add '.($vars['REMOTE'] ?? 'origin').' <agency-repo-url>      # your repository');
         if ($this->has($p, 'gitship') || $this->has($p, 'gitship-bash')) {
-            $this->say('  git remote add '.($vars['CLIENT_REMOTE'] ?? 'client').' <client-repo-url>      # receives only backend/ (ship-client)');
+            $this->say('  To deliver with git:');
+            $this->say('    git remote add '.($vars['REMOTE'] ?? 'origin').' <agency-repo-url>      # your repository');
+            $this->say('    git remote add '.($vars['CLIENT_REMOTE'] ?? 'client').' <client-repo-url>      # receives only backend/ (ship-client)');
         }
         if ($this->has($p, 'gitship')) {
-            $this->say('  . .\gitship\ship.ps1                          # ship, cancel, stop, ship-client');
+            $this->say('    . .\gitship\ship.ps1                          # ship, cancel, stop, ship-client');
         }
         if ($this->has($p, 'gitship-bash')) {
-            $this->say('  . ./gitship/ship.sh                           # ship, cancel, stop, ship-client');
+            $this->say('    . ./gitship/ship.sh                           # ship, cancel, stop, ship-client');
         }
-        $this->say($this->has($p, 'ai-core') ? '  open the folder in Claude Code and start on the business logic' : '  start on the business logic');
+        $this->say($this->has($p, 'ai-core') ? '  Then open the folder in Claude Code and start on the business logic.' : '  Then start on the business logic.');
         $this->say('');
         if (! $this->has($p, 'ai-hooks')) {
             return; // no Claude hooks in this project: nothing to check
@@ -621,6 +632,7 @@ final class Installer
             throw new StepFailed("Working folder not found: $cwd");
         }
         $this->events->raw('> '.implode(' ', array_map(fn ($a) => basename($a) === $a ? $a : basename($a), $command))."\n");
+        $this->lastOutput = '';
         $process = new Process($command, $cwd, null, null, null);
         $process->start();
         try {
@@ -636,6 +648,9 @@ final class Installer
         $this->pump($process);
         $code = (int) $process->getExitCode();
         if ($code !== 0) {
+            if (str_contains($this->lastOutput, 'Filename too long')) {
+                throw new StepFailed(basename($command[0]).' could not write a file because a path is too long for Windows (260 characters). Choose a shorter folder for the project (for example C:\\work), or turn on Windows long paths and run `git config --global core.longpaths true`, then run the install again.', 'E_PROCESS');
+            }
             $shown = [basename($command[0]), ...array_slice($command, 1)];
             throw new StepFailed(implode(' ', $shown)." failed with exit code $code", 'E_PROCESS');
         }
@@ -645,6 +660,7 @@ final class Installer
     {
         $out = $process->getIncrementalOutput().$process->getIncrementalErrorOutput();
         if ($out !== '') {
+            $this->lastOutput = substr($this->lastOutput.$out, -4000);
             $this->events->raw($out);
         }
     }

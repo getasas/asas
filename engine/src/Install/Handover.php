@@ -284,15 +284,15 @@ final class Handover
         // The kit already ran composer install, key:generate and (with identity) jwt:secret; they are needed again only after -SkipInstall.
         $jwt = array_filter($modules, fn (ResolvedModule $m) => $m->needsJwt) !== [] ? ' and `php artisan jwt:secret`' : '';
         $steps[] = "Dependencies and the app key are already installed (the kit ran `composer install` and `php artisan key:generate`$jwt). Run them in `backend/` only if the project was created with `--skip-install` or `vendor/` is missing.";
-        $steps[] = '`php artisan migrate --seed`.';
+        $steps[] = 'In `backend/`: `php artisan migrate --seed`.';
         if (Ps::contains($names, 'identity')) {
             $steps[] = 'Local only: the seeders create one account per role with a known password (see `database/seeders/UserSeeder.php`). They do not run outside the local and testing environments; never use them in production.';
         }
         if ($queue !== []) {
-            $steps[] = "**Start a queue worker**: `php artisan queue:work`. The modules $queueList queue their work; without a worker nothing is sent or confirmed. ".self::queueInProduction($target);
+            $steps[] = "**Start a queue worker** (in `backend/`): `php artisan queue:work`. The modules $queueList queue their work; without a worker nothing is sent or confirmed. ".self::queueInProduction($target);
         }
         $steps[] = '**Scheduler**: add one cron line so scheduled commands run: `* * * * * cd /path/to/backend && php artisan schedule:run >> /dev/null 2>&1` (list them with `php artisan schedule:list`).';
-        $steps[] = "`php artisan serve` and call `/api/v1/...`. Import `.docs/$postmanFile` into Postman for every route.";
+        $steps[] = "In `backend/`: `php artisan serve`, then call `/api/v1/...`. Import `.docs/$postmanFile` into Postman for every route.";
 
         return $steps;
     }

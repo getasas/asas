@@ -137,8 +137,8 @@ Page files: `GET /` (index.html), `GET /app.js`, `GET /app.css`. `GET /?t=<token
 Body `{}`. What the page needs to know about this run.
 
 ```json
-{ "ok": true, "kitRoot": "D:\\...\\Starter-Kit", "home": "C:\\Users\\me", "roots": ["C:\\Users\\me", "D:\\...\\Starter-Kit"],
-  "os": "windows", "createCommand": "php engine\\bin\\kit new --plan \"{file}\" --destination \"{dest}\"", "createCommandCwd": "D:\\...\\Starter-Kit",
+{ "ok": true, "kitRoot": "D:\\...\\asas", "home": "C:\\Users\\me", "roots": ["C:\\Users\\me", "D:\\...\\asas"],
+  "os": "windows", "createCommand": "php engine\\bin\\kit new --plan \"{file}\" --destination \"{dest}\"", "createCommandCwd": "D:\\...\\asas",
   "defaults": { "destination": "C:\\Users\\me\\Projects", "planFolder": "C:\\Users\\me\\Documents" } }
 ```
 

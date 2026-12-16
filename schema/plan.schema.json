@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://starter-kit.invalid/schema/plan.schema.json",
+    "$id": "https://asas.invalid/schema/plan.schema.json",
     "title": "Asas plan file (kitPlan 1)",
     "description": "Shape of docs/PLAN-FILE.md for editors and the kit's faces. It checks the shape only. The engine's own check (asas plan:check) is the authority: it also checks modules, options, dependencies, conflicts and acknowledgements against the catalog.",
     "type": "object",

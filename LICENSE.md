@@ -6,7 +6,7 @@ Asas is **free to use and its source is available**. It is not open source: the 
 
 The licence has two parts. Part 1 is about Asas itself. Part 2 is about the projects you create with it. Part 2 exists because a project made with Asas contains code that Asas wrote into it.
 
-**Owner (the licensor):** one person, **[OWNER TO FILL: exact legal name, and country]**
+**Owner (the licensor):** one person, **Ahmed Mohamed Shehata (Ahmed Shehata), Egypt**
 **Copyright:** 2026, the owner named above.
 
 ## Part 1: Asas itself

@@ -11,9 +11,12 @@ Asas makes a new Laravel API project for you: the backend, the features you pick
 You need PHP 8.3 or newer, [Composer](https://getcomposer.org) 2, git, and MySQL to run the project you make. Asas itself needs only the first three.
 
 ```sh
+composer global config repositories.asas vcs https://github.com/getasas/asas
 composer global require "asas/asas:~1.0@beta"
 asas doctor
 ```
+
+The first line tells Composer to get Asas from GitHub.
 
 `asas doctor` checks your machine and says how to fix anything missing. If your terminal says `asas` is not found, Composer's global `bin` folder is not on your PATH: [docs/INSTALL.md](docs/INSTALL.md) shows how to add it on Windows, Mac and Linux.
 
@@ -40,6 +43,8 @@ php artisan serve
 
 `asas wizard` asks the same questions in the terminal.
 
+On Windows keep the project folder short (the folder and the project name together under about 148 characters, for example `C:\work`): Windows stops a path at 260 characters, and `asas` tells you before it creates anything.
+
 When the server runs, sign in as the sample admin with a `POST` to `/api/v1/admin/auth/login`:
 
 ```json
@@ -47,6 +52,8 @@ When the server runs, sign in as the sample admin with a `POST` to `/api/v1/admi
 ```
 
 This account exists **only in the local and testing environments**. Asas has no command for the first real admin yet: you create it yourself before you deploy. Every route is in the Postman collection at `.docs/my-shop.postman_collection.json`; import it into Postman. There is no Swagger page.
+
+Later, `asas add favorites` adds a module to a project (run it inside the project), and `asas status` shows what the project has and what changed.
 
 [docs/INSTALL.md](docs/INSTALL.md) has every step with what you should see, and what to do when one fails.
 
@@ -70,7 +77,10 @@ This account exists **only in the local and testing environments**. Asas has no 
 ```sh
 composer global update asas/asas     # update
 composer global remove asas/asas     # remove
+composer global config --unset repositories.asas     # forget the GitHub address
 ```
+
+The page also saves your plan as a file (by default `Documents\<project>.json` in your home folder): delete it too when you remove everything. To delete a project on Windows use Explorer or `rd /s /q <folder>`, not `rm -rf` (the project has links inside `backend/vendor/kit`).
 
 Projects you already made keep working without Asas. [docs/INSTALL.md](docs/INSTALL.md) has the details, including the Claude skills `asas install-skills` copies.
 
