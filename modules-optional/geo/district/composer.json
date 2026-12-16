@@ -1,7 +1,7 @@
 {
     "name": "kit/geo-district",
     "description": "Geo level: districts of a city.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "autoload": {
         "psr-4": {
             "Modules\\GeoDistrict\\": "src/"

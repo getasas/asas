@@ -36,6 +36,7 @@ use Kit\Support\Ps;
  *               (L_TR_MISSING, L_TR_ORPHAN, L_TR_EMPTY, L_TR_PLACEHOLDER, L_TR_NONLITERAL, L_TR_CLASH, L_TR_BARE,
  *               L_TR_FILE, L_TR_ALLOW: see TranslationLint)
  *   L_LANG_UNLOADED  a module has a lang folder that no service provider loads (see LangLoadLint)
+ *   L_VERSION   a package module whose composer.json version is missing or differs from module.json (see VersionLint)
  *
  * Because every reference stays inside a piece's own dependencies, any selection the installer accepts (it adds what
  * a piece needs and refuses to leave out what is needed) has no dangling name. So the lint checks each piece once
@@ -238,6 +239,9 @@ final class Lint
 
         // A lang folder is loaded by a provider (LangLoadLint).
         $problems = [...$problems, ...(new LangLoadLint($this->kitRoot))->run()];
+
+        // A package module has the same version in composer.json and module.json (VersionLint).
+        $problems = [...$problems, ...(new VersionLint($this->kitRoot))->run()];
 
         return array_values(array_unique($problems));
     }

@@ -1,6 +1,6 @@
 # Kit engine (PHP)
 
-The cross-platform engine of Asas. It runs as `asas` when installed with Composer (`composer global config repositories.asas vcs https://github.com/getasas/asas`, then `composer global require "asas/asas:~1.0@beta"`), and as `kit` in the kit's own repository (`php engine/bin/kit ...`); texts and `--version` say which. `asas` with nothing after it opens the web page when a person is at a terminal; `asas doctor` checks this machine and says how to fix what is missing; `asas path` prints the kit's folder (the Claude skills use it); `asas update-self` tells a Composer install to run `composer global update asas/asas`.
+The cross-platform engine of Asas. It runs as `asas` when installed with Composer (`composer global require "asas/asas:~1.0@beta"`), and as `kit` in the kit's own repository (`php engine/bin/kit ...`); texts and `--version` say which. `asas` with nothing after it opens the web page when a person is at a terminal; `asas doctor` checks this machine and says how to fix what is missing; `asas path` prints the kit's folder (the Claude skills use it); `asas update-self` tells a Composer install to run `composer global update asas/asas`.
 
 Needs PHP 8.3 or newer with `json` and `mbstring`. No composer step for users: `vendor/` is committed (production packages only).
 

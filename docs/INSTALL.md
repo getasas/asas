@@ -15,13 +15,12 @@ This guide goes from nothing to a running project. It was followed on Windows 11
 ## 2. Install
 
 ```sh
-composer global config repositories.asas vcs https://github.com/getasas/asas
 composer global require "asas/asas:~1.0@beta"
 ```
 
-The first line tells Composer to get Asas from GitHub.
-
 Write `~1.0`, not `^1.0`. On Windows, Composer runs through `cmd`, which drops the `^` even in PowerShell and even inside quotes; Composer then fails with "exact version match". `~1.0@beta` means the same range (1.0 up to, not including, 2.0) and works in PowerShell, `cmd`, Git Bash, zsh and bash.
+
+If you installed Asas earlier with the GitHub lines or from a zip, run `composer global config --unset repositories.asas` once: it removes the GitHub address Composer kept, so Composer reads Packagist again.
 
 From version 1.0.0, when Asas is no longer a beta, the version part goes: `composer global require asas/asas`.
 
@@ -164,7 +163,7 @@ composer global remove asas/asas
 composer global config --unset repositories.asas
 ```
 
-The second line removes the GitHub address from Composer's settings. Then delete what Asas left, if you do not want it:
+The second line is only for a copy installed earlier from GitHub or a zip: it removes the GitHub address Composer kept. Then delete what Asas left, if you do not want it:
 
 - the two skills `start-laravel-app` and `brd-to-plan` in your Claude skills folder;
 - the logs of past installs made with `asas ui` and `asas wizard`: `%LOCALAPPDATA%\Asas` on Windows, `~/.local/state/asas` on Mac and Linux;
@@ -182,8 +181,7 @@ On Windows use Explorer, or `rd /s /q <project folder>` in `cmd`. Inside `backen
 | What you see | What to do |
 |---|---|
 | `asas` is not found | Add Composer's global `bin` folder to your PATH (step 3), then open a new terminal. |
-| Composer says it cannot find the package `asas/asas` | Run the `composer global config repositories.asas vcs ...` line of section 2 first: it tells Composer where Asas lives. |
-| Composer says "requires asas/asas 1.0@beta (exact version match)" | Your line has `^1.0`: Windows drops the `^`. Use `composer global require "asas/asas:~1.0@beta"` (after the `composer global config repositories.asas ...` line in section 2). |
+| Composer says "requires asas/asas 1.0@beta (exact version match)" | Your line has `^1.0`: Windows drops the `^`. Use `composer global require "asas/asas:~1.0@beta"`. |
 | `asas doctor` shows `FAIL` | Read the line: it says what is missing and how to fix it. Open a new terminal after the fix. |
 | `asas new` says the project folder is too deep for Windows | Choose a shorter folder (for example `C:\work`), as the message says. |
 | `asas new` stops part-way | The folder has a `.kit-incomplete` marker. Run the same command again with `--replace-failed`, which deletes that unfinished folder first. |

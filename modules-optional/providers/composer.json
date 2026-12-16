@@ -1,7 +1,7 @@
 {
     "name": "kit/providers",
     "description": "Businesses that sell through the platform: providers, their members and roles, applications and profile changes through approvals, earnings and debts over the ledger.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "autoload": {
         "psr-4": {
             "Modules\\Providers\\": "src/"

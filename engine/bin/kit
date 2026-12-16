@@ -2,7 +2,7 @@
 <?php
 
 // The install line a user is told to type while Asas is a beta; from 1.0.0 the version part goes (release/README.md lists every place).
-$kitInstallLine = 'composer global config repositories.asas vcs https://github.com/getasas/asas` and then `composer global require "asas/asas:~1.0@beta"';
+$kitInstallLine = 'composer global require "asas/asas:~1.0@beta"';
 
 require __DIR__.'/../src/preflight.php';
 

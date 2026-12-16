@@ -1,7 +1,7 @@
 {
     "name": "kit/geo-city",
     "description": "Geo level: cities of a country.",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "autoload": {
         "psr-4": {
             "Modules\\GeoCity\\": "src/"

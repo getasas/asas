@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Kit;
 
 /**
- * How this copy of the kit got here: from Composer (`composer global config repositories.asas vcs https://github.com/getasas/asas`, then `composer global require "asas/asas:~1.0@beta"`; a folder under
+ * How this copy of the kit got here: from Composer (`composer global require "asas/asas:~1.0@beta"`, a folder under
  * vendor/asas/asas that Composer replaces at every update), from a git checkout (our own repository, or a clone), or
  * as a plain copy. It decides what `update-self` says, whether git may be asked about the kit folder, and which
  * folders a plan or a project may be saved in.

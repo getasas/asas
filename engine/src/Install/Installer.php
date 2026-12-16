@@ -631,7 +631,8 @@ final class Installer
         if (! is_dir($cwd)) {
             throw new StepFailed("Working folder not found: $cwd");
         }
-        $this->events->raw('> '.implode(' ', array_map(fn ($a) => basename($a) === $a ? $a : basename($a), $command))."\n");
+        // Show the program and any file path by its name only; every other argument whole (a JSON argument has slashes).
+        $this->events->raw('> '.implode(' ', array_map(fn ($a) => preg_match('~^(?:[A-Za-z]:)?[\\\\/][^{}"]*$~', $a) === 1 ? basename($a) : $a, $command))."\n");
         $this->lastOutput = '';
         $process = new Process($command, $cwd, null, null, null);
         $process->start();
