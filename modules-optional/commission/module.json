@@ -1,0 +1,45 @@
+{
+    "name": "commission",
+    "title": { "en": "Commission statements", "ar": "كشوف العمولة" },
+    "version": "0.3.0",
+    "group": "Money",
+    "description": "For marketplaces whose payments are split by the gateway: a commission statement per provider and period, built from ledger postings only, with a gapless commission tax invoice and credit notes (VAT per line, seller and buyer snapshotted, printable HTML, a ZATCA seam that does nothing by default). Commission the kit cannot attribute to one provider is listed for the admin, never dropped. Needs identity, admin, ledger, payments and providers. Rates are not stored here: they come from the bookings commission contract.",
+    "summary": "Each provider gets a monthly or weekly statement and tax invoice for the commission.",
+    "status": "ready",
+    "legal": true,
+    "covers": {
+        "en": ["commission invoices", "tax invoice for the platform's commission", "provider commission statement", "credit note for refunded commission", "monthly or weekly commission statements", "settlement reconciliation of provider payouts"],
+        "ar": ["فواتير العمولة", "فاتورة ضريبية لعمولة المنصة", "كشف عمولة مقدم الخدمة", "إشعار دائن للعمولة المستردة", "كشوف عمولة شهرية أو أسبوعية", "مطابقة تسويات مدفوعات مقدمي الخدمة"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "period", "label": "How often invoices are issued", "question": "How often does the platform issue each provider its commission invoice: every month or every week?", "choices": ["monthly", "weekly"], "choiceLabels": { "monthly": "Every month", "weekly": "Every week" }, "default": "monthly", "env": "COMMISSION_PERIOD", "structural": false, "reversible": true },
+        { "key": "numbering", "label": "Invoice numbering", "question": "Does the invoice number restart each year (COM-2026-000001) or run on without a restart (COM-000001)? Ask the client's accountant: changing it later starts a new series.", "choices": ["yearly", "continuous"], "choiceLabels": { "yearly": "Restarts each year", "continuous": "Never restarts" }, "default": "yearly", "env": "COMMISSION_NUMBERING", "structural": false, "reversible": false }
+    ],
+    "integrations": [
+        "The platform's legal name, VAT number, commercial registration and address (COMMISSION_SELLER_NAME, COMMISSION_SELLER_VAT_NUMBER, COMMISSION_SELLER_CR, COMMISSION_SELLER_ADDRESS) go on every invoice",
+        "ZATCA phase 2: a later module binds Modules\\Commission\\Contracts\\InvoiceAuthority; this module only calls it",
+        "bookings: nothing is read from it; a booking's price and commission rate are applied by payments when it splits, and the rate comes from the BookingCommission contract"
+    ],
+    "depends": ["identity", "admin", "ledger", "payments", "providers"],
+    "env": [
+        { "key": "COMMISSION_PERIOD", "default": "monthly", "description": "monthly | weekly" },
+        { "key": "COMMISSION_NUMBERING", "default": "yearly", "description": "yearly | continuous" },
+        { "key": "COMMISSION_PREFIX", "default": "COM", "description": "The start of every document number" },
+        { "key": "COMMISSION_TIMEZONE", "default": "Asia/Riyadh", "description": "Period boundaries and the year of a number are read in this timezone" },
+        { "key": "COMMISSION_SELLER_NAME", "default": "", "description": "The platform's legal name on the invoice" },
+        { "key": "COMMISSION_SELLER_VAT_NUMBER", "default": "", "description": "The platform's VAT number" },
+        { "key": "COMMISSION_SELLER_CR", "default": "", "description": "The platform's commercial registration" },
+        { "key": "COMMISSION_SELLER_ADDRESS", "default": "", "description": "The platform's address" }
+    ],
+    "routes": [
+        "GET  /api/v1/provider/{provider}/commission/statements, /statements/{statement}   provider.commission.statements.* (earnings.view: owner, manager)",
+        "GET  /api/v1/provider/{provider}/commission/documents/{document}, /print          provider.commission.documents.* (print is HTML)",
+        "GET  /api/v1/admin/commission/statements, /statements/{statement}                 admin.commission.statements.index, show",
+        "GET  /api/v1/admin/commission/documents, /documents/{document}, /documents/{document}/print   admin.commission.documents.index, show, print",
+        "GET  /api/v1/admin/commission/unattributed                                        admin.commission.unattributed (postings no provider can be named for)",
+        "POST /api/v1/admin/commission/close                                               admin.commission.close (closes the completed periods now)",
+        "GET|POST /api/v1/admin/commission/reconciliations, GET /{id}, POST /items/{item}/acknowledge   admin.commission.reconciliations.* (gateway payout report against the ledger; the stub driver only, real drivers answer not supported)"
+    ],
+    "commands": ["commission:close-period", "commission:submit-pending", "commission:reconcile"]
+}

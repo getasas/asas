@@ -1,0 +1,34 @@
+{
+    "name": "ai-scaffolds",
+    "title": { "en": "Scaffolding skills", "ar": "مهارات إنشاء الهياكل" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "Skills that add a new admin resource or a new kind of account.",
+    "description": "The new-crud and new-user-type skills. They are written for projects with the identity and admin modules and say what to do without them.",
+    "depends": [
+        "ai-laravel"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/skills/new-crud/**",
+        ".claude/skills/new-user-type/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [
+            "new-crud",
+            "new-user-type"
+        ],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

@@ -1,0 +1,32 @@
+{
+    "name": "docs-handoffs",
+    "title": { "en": "Handoff notes folder", "ar": "مجلد ملاحظات التسليم" },
+    "kind": "docs",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "Docs",
+    "summary": "A folder for dated API handoff notes for the web and mobile teams.",
+    "description": ".docs/handoffs/ with its README.",
+    "depends": [
+        "docs-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".docs/handoffs/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".docs/handoffs/"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "kit/sliders",
+    "description": "App banners: admin CRUD, dates, audience, placement, web link or app record, provider banners.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Sliders\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Sliders\\SlidersServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

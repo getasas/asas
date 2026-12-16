@@ -1,0 +1,19 @@
+{
+    "name": "kit/settings",
+    "description": "App settings (key-value config groups with admin editing, bootstrap delivery) and client user preferences (locale, notifications toggle).",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Settings\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Settings\\SettingsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

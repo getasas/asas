@@ -1,0 +1,61 @@
+{
+    "name": "ai-laravel",
+    "title": { "en": "Laravel rules and skills", "ar": "قواعد ومهارات Laravel" },
+    "kind": "ai",
+    "version": "0.2.1",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "Rules and skills for writing this Laravel API the kit's way.",
+    "description": "Backend rules (vertical slices, API basics, folder layout, list queries, translations, migrations, demo data) and the Laravel skills (patterns, security, testing, verification, clean code, conventions, technical debt, test review). Brings the artisan and Pint permissions.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/vertical-slice.md",
+        ".claude/rules/laravel-api-basics.md",
+        ".claude/rules/audience-feature-organization.md",
+        ".claude/rules/api-list-query.md",
+        ".claude/rules/i18n-translations.md",
+        ".claude/rules/migrations-dev-fresh.md",
+        ".claude/rules/demo-seed-data.md",
+        ".claude/skills/laravel-patterns/**",
+        ".claude/skills/laravel-security/**",
+        ".claude/skills/laravel-testing/**",
+        ".claude/skills/laravel-verification/**",
+        ".claude/skills/clean-code/**",
+        ".claude/skills/infer-conventions/**",
+        ".claude/skills/technical-debt/**",
+        ".claude/skills/test-guard/**"
+    ],
+    "provides": {
+        "rules": [
+            "vertical-slice",
+            "laravel-api-basics",
+            "audience-feature-organization",
+            "api-list-query",
+            "i18n-translations",
+            "migrations-dev-fresh",
+            "demo-seed-data"
+        ],
+        "skills": [
+            "laravel-patterns",
+            "laravel-security",
+            "laravel-testing",
+            "laravel-verification",
+            "clean-code",
+            "infer-conventions",
+            "technical-debt",
+            "test-guard"
+        ],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

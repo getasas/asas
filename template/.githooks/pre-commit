@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Pre-commit: checks Laravel Pint style on STAGED backend/*.php files only.
+# Uses --test (report, never rewrite): formatting silently changes files after they were
+# staged, so the commit would not match what was reviewed. Fix with: vendor/bin/pint <file>.
+# Skips quickly when no PHP is staged or Pint is not installed.
+# Needs LF line endings: keep ".githooks/* text eol=lf" in .gitattributes.
+# Enable with: git config core.hooksPath .githooks
+
+files=$(git diff --cached --name-only --diff-filter=ACMR -- "backend/*.php")
+[ -z "$files" ] && exit 0
+
+top=$(git rev-parse --show-toplevel) || exit 0
+pint="$top/backend/vendor/bin/pint"
+if [ ! -f "$pint" ]; then
+  echo "pre-commit: backend/vendor/bin/pint not found (run composer install); skipping style check."
+  exit 0
+fi
+
+cd "$top/backend" || exit 0
+args=()
+while IFS= read -r f; do args+=("${f#backend/}"); done <<< "$files"
+
+# The first PHP that really runs. On Windows, Git's bash can find a different (or blocked) php.exe than
+# the shell does; php.bat is what PowerShell and cmd use.
+php=""
+for candidate in php php.bat; do
+  if "$candidate" -v >/dev/null 2>&1; then php="$candidate"; break; fi
+done
+if [ -z "$php" ]; then
+  echo "pre-commit: no PHP can run from Git (blocked or not on PATH); skipping style check."
+  exit 0
+fi
+
+if ! "$php" vendor/bin/pint --test "${args[@]}"; then
+  echo
+  echo "pre-commit: style problems above. Run: cd backend && vendor/bin/pint <files>, re-stage, commit again."
+  exit 1
+fi
+exit 0

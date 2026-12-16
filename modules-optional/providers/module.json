@@ -1,0 +1,50 @@
+{
+    "name": "providers",
+    "title": { "en": "Providers", "ar": "مقدمو الخدمة" },
+    "version": "0.3.0",
+    "group": "Marketplace",
+    "description": "Businesses that sell through the platform (a clinic, a store, a freelancer): a client applies, an admin approves; members with roles (owner, manager, staff) and the provider.can ability check; profile changes and bank details through approvals; earnings and debts read from the ledger; admin list, suspend, and debts collected by hand (paid by transfer or written off). Needs identity, admin, approvals and ledger.",
+    "summary": "Businesses apply to sell on the platform; admins approve, suspend and track what they owe.",
+    "status": "ready",
+    "covers": {
+        "en": ["providers", "vendors", "sellers", "become a provider", "admin approves providers", "provider team and roles", "provider bank details", "provider earnings and debts"],
+        "ar": ["مقدمو الخدمة", "التجار والبائعون", "التقديم كمقدم خدمة", "موافقة الإدارة على مقدمي الخدمة", "فريق مقدم الخدمة وأدواره", "بيانات البنك للمقدم", "أرباح المقدم وديونه"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "members", "label": "Provider teams", "question": "Does a provider have a team (the owner invites managers and staff) or only its owner?", "choices": ["owner-only", "team"], "choiceLabels": { "owner-only": "Owner only", "team": "Owner with a team" }, "default": "owner-only", "env": "PROVIDERS_MEMBERS", "structural": false, "reversible": true },
+        { "key": "block-on-debt", "label": "Block providers with old debt", "question": "Should a provider whose debt to the platform (a chargeback, a refund the platform bore) has been open more than 30 days be blocked from taking new work until that old part is paid?", "choices": ["off", "on"], "choiceLabels": { "off": "Off", "on": "On" }, "default": "off", "env": "PROVIDERS_BLOCK_ON_DEBT", "structural": false, "reversible": true },
+        { "key": "notify-super-admins", "label": "Notify super admins too", "question": "Should super admins also get the providers inbox notifications (debts open too long), or only the staff who hold the permission?", "choices": ["off", "on"], "choiceLabels": { "off": "Off", "on": "On" }, "default": "off", "env": "PROVIDERS_NOTIFY_SUPER_ADMINS", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "notifications: the debt alert to admin and the approvals inbox notification (without it the admin lists are the inbox)",
+        "payments: the provider's gateway destination rows become the ledger owners of its earnings and debts (when payments is installed; otherwise the provider itself owns its ledger accounts)"
+    ],
+    "depends": ["identity", "admin", "approvals", "ledger"],
+    "env": [
+        { "key": "PROVIDERS_MEMBERS", "default": "owner-only", "description": "owner-only | team" },
+        { "key": "PROVIDERS_BLOCK_ON_DEBT", "default": "off", "description": "on | off" },
+        { "key": "PROVIDERS_NOTIFY_SUPER_ADMINS", "default": "off", "description": "on | off: also notify super admins of the debt alert" }
+    ],
+    "routes": [
+        "POST /api/v1/client/provider-applications                  client.provider-applications.store (becomes a pending provider; an admin approves it in approvals)",
+        "GET  /api/v1/client/providers                              client.providers.index (the providers the user belongs to, with their role)",
+        "GET  /api/v1/client/provider-invites                       client.provider-invites.index (invitations for the user's verified phone or email)",
+        "POST /api/v1/client/provider-invites/accept                client.provider-invites.accept-token (token)",
+        "POST /api/v1/client/provider-invites/{invite}/accept       client.provider-invites.accept",
+        "GET|PUT /api/v1/provider/{provider}/profile                provider.profile.show, update (profile.view, profile.edit)",
+        "POST /api/v1/provider/{provider}/application/resubmit      provider.application.resubmit",
+        "POST /api/v1/provider/{provider}/close                     provider.close (owner)",
+        "GET|PUT /api/v1/provider/{provider}/payout                 provider.payout.show, update (owner; a change waits for approval)",
+        "GET  /api/v1/provider/{provider}/earnings                  provider.earnings.show (earnings.view)",
+        "GET  /api/v1/provider/{provider}/members, POST leave, DELETE members/{member}   team option only",
+        "GET|POST /api/v1/provider/{provider}/invites, DELETE invites/{invite}           team option only",
+        "GET  /api/v1/admin/providers, /debts, /{provider}          admin.providers.index, debts, show (rbac.auto)",
+        "GET  /api/v1/admin/providers/{provider}/debt               admin.providers.debts.show (open, overdue, each debt and its source, what was paid or written off)",
+        "POST /api/v1/admin/providers/{provider}/debt/paid          admin.providers.debts.paid (paid by transfer: amount, reference, note)",
+        "POST /api/v1/admin/providers/{provider}/debt/write-off     admin.providers.debts.write-off (amount, reference, reason required)",
+        "POST /api/v1/admin/providers/{provider}/suspend, activate, close   admin.providers.suspend, activate, close",
+        "PUT  /api/v1/admin/providers/{provider}/gateway-destination        admin.providers.gateway"
+    ],
+    "commands": ["providers:alert-debts"]
+}

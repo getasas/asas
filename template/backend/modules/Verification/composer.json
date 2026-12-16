@@ -1,0 +1,18 @@
+{
+    "name": "asas/verification",
+    "version": "1.0.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Verification\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Verification\\VerificationServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

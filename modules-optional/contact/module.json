@@ -1,0 +1,26 @@
+{
+    "name": "contact",
+    "title": { "en": "Contact form", "ar": "نموذج التواصل" },
+    "version": "0.2.0",
+    "group": "Pages and content",
+    "description": "Contact form messages: public submit endpoint, admin list, read, reply and delete.",
+    "summary": "Visitors send a message through a contact form; admins read, reply and delete it.",
+    "status": "ready",
+    "covers": {
+        "en": ["contact us form", "users send messages or complaints to the admin", "inquiries"],
+        "ar": ["تواصل معنا", "إرسال رسالة أو شكوى للإدارة", "الاستفسارات"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["identity"],
+    "env": [],
+    "routes": [
+        "POST /api/v1/client/contact                     client.contact",
+        "GET  /api/v1/admin/contact-messages             admin.contact-messages.index (rbac.auto)",
+        "GET  /api/v1/admin/contact-messages/{id}        admin.contact-messages.show (marks read)",
+        "POST /api/v1/admin/contact-messages/{id}/reply  admin.contact-messages.reply",
+        "DELETE /api/v1/admin/contact-messages/{id}      admin.contact-messages.destroy"
+    ],
+    "commands": []
+}

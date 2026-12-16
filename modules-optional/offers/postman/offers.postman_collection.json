@@ -1,0 +1,48 @@
+{
+    "info": {
+        "name": "Offers",
+        "description": "Offers module 0.1.0. Money is sent as a major-unit string (\"15.50\") and returned as {minor, amount}. Variables: base_url, client_token, provider_token, admin_token, provider_id, offer_id, service_id.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+        { "key": "client_token", "value": "" },
+        { "key": "provider_token", "value": "" },
+        { "key": "admin_token", "value": "" },
+        { "key": "provider_id", "value": "1" },
+        { "key": "offer_id", "value": "1" },
+        { "key": "service_id", "value": "1" }
+    ],
+    "item": [
+        {
+            "name": "Public",
+            "item": [
+                { "name": "Live offers of a provider", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/client/offers?provider_id={{provider_id}}", "host": ["{{base_url}}"], "path": ["client", "offers"], "query": [{ "key": "provider_id", "value": "{{provider_id}}" }] } } },
+                { "name": "Live offers of a service", "request": { "method": "GET", "header": [], "url": { "raw": "{{base_url}}/client/offers?service_id={{service_id}}", "host": ["{{base_url}}"], "path": ["client", "offers"], "query": [{ "key": "service_id", "value": "{{service_id}}" }] } } }
+            ]
+        },
+        {
+            "name": "Provider (offers.manage)",
+            "item": [
+                { "name": "List my offers", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers?status=pending", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers"], "query": [{ "key": "status", "value": "pending" }] } } },
+                { "name": "Create a percent offer", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name_ar\": \"عرض الشتاء\",\n  \"name_en\": \"Winter offer\",\n  \"discount_type\": \"percent\",\n  \"percent\": \"20\",\n  \"starts_at\": \"2026-12-14T00:00:00+03:00\",\n  \"ends_at\": \"2026-12-30T00:00:00+03:00\",\n  \"max_uses\": 50,\n  \"service_ids\": [{{service_id}}]\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers"] } } },
+                { "name": "Create a fixed offer", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name_ar\": \"خصم ثابت\",\n  \"discount_type\": \"fixed\",\n  \"amount\": \"15.50\",\n  \"starts_at\": \"2026-12-14T00:00:00+03:00\",\n  \"ends_at\": \"2026-12-30T00:00:00+03:00\",\n  \"service_ids\": [{{service_id}}]\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers"] } } },
+                { "name": "Show an offer", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers/{{offer_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers", "{{offer_id}}"] } } },
+                { "name": "Update an offer (a changed discount goes back to approval)", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"percent\": \"25\"\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers/{{offer_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers", "{{offer_id}}"] } } },
+                { "name": "Switch an offer off", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"is_active\": false\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers/{{offer_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers", "{{offer_id}}"] } } },
+                { "name": "Delete an offer", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/offers/{{offer_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "offers", "{{offer_id}}"] } } }
+            ]
+        },
+        {
+            "name": "Admin",
+            "item": [
+                { "name": "List offers", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/offers?status=pending", "host": ["{{base_url}}"], "path": ["admin", "offers"], "query": [{ "key": "status", "value": "pending" }] } } },
+                { "name": "Show an offer", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/offers/{{offer_id}}", "host": ["{{base_url}}"], "path": ["admin", "offers", "{{offer_id}}"] } } },
+                { "name": "Approve", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/offers/{{offer_id}}/approve", "host": ["{{base_url}}"], "path": ["admin", "offers", "{{offer_id}}", "approve"] } } },
+                { "name": "Reject with a reason", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"The discount is too deep\"\n}" }, "url": { "raw": "{{base_url}}/admin/offers/{{offer_id}}/reject", "host": ["{{base_url}}"], "path": ["admin", "offers", "{{offer_id}}", "reject"] } } },
+                { "name": "Disable", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/offers/{{offer_id}}/disable", "host": ["{{base_url}}"], "path": ["admin", "offers", "{{offer_id}}", "disable"] } } },
+                { "name": "Enable", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/offers/{{offer_id}}/enable", "host": ["{{base_url}}"], "path": ["admin", "offers", "{{offer_id}}", "enable"] } } }
+            ]
+        }
+    ]
+}

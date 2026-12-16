@@ -1,0 +1,36 @@
+{
+    "name": "ai-review-agents",
+    "title": { "en": "Review helpers", "ar": "مساعدو المراجعة" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "Three helper agents: code reviewer, security auditor, test writer.",
+    "description": "Read-only code-reviewer and security-auditor agents and a test-writer agent that follow the Laravel skills.",
+    "depends": [
+        "ai-laravel"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/agents/code-reviewer.md",
+        ".claude/agents/security-auditor.md",
+        ".claude/agents/test-writer.md"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [
+            "code-reviewer",
+            "security-auditor",
+            "test-writer"
+        ],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

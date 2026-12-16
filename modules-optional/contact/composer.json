@@ -1,0 +1,19 @@
+{
+    "name": "kit/contact",
+    "description": "Contact form messages: public submit, admin list, reply, delete.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Contact\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Contact\\ContactServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

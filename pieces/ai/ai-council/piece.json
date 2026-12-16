@@ -1,0 +1,35 @@
+{
+    "name": "ai-council",
+    "title": { "en": "Decision council", "ar": "مجلس القرارات" },
+    "kind": "ai",
+    "version": "0.2.1",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "Decisions go through a council of five advisors before the agent acts.",
+    "description": "The council rule and the llm-council skill: any decision the agent would take alone is run through five advisors, a peer review and a chairman, and recorded in .docs/decisions.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/council-decisions.md",
+        ".claude/skills/llm-council/**"
+    ],
+    "provides": {
+        "rules": [
+            "council-decisions"
+        ],
+        "skills": [
+            "llm-council"
+        ],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

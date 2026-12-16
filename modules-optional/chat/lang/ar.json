@@ -1,0 +1,23 @@
+{
+    "An attachment is not valid. Upload it again.": "أحد المرفقات غير صالح، يرجى رفعه مرة أخرى.",
+    "Attachment": "المرفق",
+    "Attachments": "المرفقات",
+    "Attachments are not allowed in this chat.": "لا يُسمح بإرسال المرفقات في هذه المحادثة.",
+    "Booking #:id": "الحجز رقم :id",
+    "Conversation not found.": "المحادثة غير موجودة.",
+    "Marked as read.": "تم تحديد الرسائل كمقروءة.",
+    "Message deleted.": "تم حذف الرسالة بنجاح.",
+    "Message hidden.": "تم إخفاء الرسالة بنجاح.",
+    "Message sent.": "تم إرسال الرسالة بنجاح.",
+    "Message shown again.": "تم إظهار الرسالة مرة أخرى.",
+    "Message text": "نص الرسالة",
+    "Message updated.": "تم تعديل الرسالة بنجاح.",
+    "New message on :label.": "رسالة جديدة بخصوص :label.",
+    "Reason": "السبب",
+    "This conversation is closed.": "هذه المحادثة مغلقة.",
+    "This message could not be sent.": "تعذّر إرسال هذه الرسالة.",
+    "This message can no longer be changed.": "لم يعد بالإمكان تعديل هذه الرسالة أو حذفها.",
+    "Write a message or attach a file.": "يرجى كتابة رسالة أو إرفاق ملف.",
+    "You are sending too fast. Try again in :seconds seconds.": "أنت ترسل الرسائل بسرعة كبيرة، يرجى المحاولة بعد :seconds ثانية.",
+    "You can only change your own messages.": "يمكنك تعديل رسائلك أو حذفها فقط."
+}

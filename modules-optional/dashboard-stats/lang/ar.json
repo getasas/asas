@@ -1,0 +1,8 @@
+{
+    "From date": "من تاريخ",
+    "Group by": "التجميع حسب",
+    "Series": "السلسلة الزمنية",
+    "The range is longer than :days days.": "يجب ألا تزيد الفترة على :days يومًا.",
+    "The start date must not be after the end date.": "يجب ألا يكون تاريخ البداية بعد تاريخ النهاية.",
+    "To date": "إلى تاريخ"
+}

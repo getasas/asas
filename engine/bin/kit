@@ -1,0 +1,42 @@
+#!/usr/bin/env php
+<?php
+
+// The install line a user is told to type while Asas is a beta; from 1.0.0 the version part goes (release/README.md lists every place).
+$kitInstallLine = 'composer global require "asas/asas:~1.0@beta"';
+
+require __DIR__.'/../src/preflight.php';
+
+$problems = kit_preflight_problems(PHP_VERSION_ID, get_loaded_extensions());
+if ($problems) {
+    $name = preg_match('#[/\\\\]vendor[/\\\\]asas[/\\\\]asas[/\\\\]#i', __DIR__.DIRECTORY_SEPARATOR) === 1 ? 'asas' : 'kit';
+    fwrite(STDERR, $name." cannot start:\n");
+    foreach ($problems as $problem) {
+        fwrite(STDERR, '  - '.$problem."\n");
+    }
+    exit(1);
+}
+
+$autoload = __DIR__.'/../vendor/autoload.php';
+if (! is_file($autoload)) {
+    $composer = preg_match('#[/\\\\]vendor[/\\\\]asas[/\\\\]asas[/\\\\]#i', __DIR__.DIRECTORY_SEPARATOR) === 1;
+    fwrite(STDERR, $composer
+        ? "asas cannot start: its own packages are missing (engine/vendor). Fix: install it again with `{$kitInstallLine}`.\n"
+        : "kit cannot start: engine/vendor is missing. Fix: run `composer install --no-dev` in the engine folder, or update the kit.\n");
+    exit(1);
+}
+require $autoload;
+
+// kit mcp talks JSON-RPC on stdin and stdout. On Windows Symfony asks the terminal for its size with `mode CON`, a
+// child process that shares stdin and can eat the client's first messages: a known size stops that. PHP errors go to
+// stderr, never into the message stream.
+if (($argv[1] ?? '') === 'mcp') {
+    if (getenv('COLUMNS') === false) {
+        putenv('COLUMNS=120');
+    }
+    if (getenv('LINES') === false) {
+        putenv('LINES=40');
+    }
+    ini_set('display_errors', 'stderr');
+}
+
+exit((new Kit\Application())->run());

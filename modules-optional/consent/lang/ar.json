@@ -1,0 +1,23 @@
+{
+    "A published version cannot be changed. Write a new one.": "لا يمكن تعديل إصدار منشور. اكتب إصدارًا جديدًا.",
+    "This document version was not found.": "لم يتم العثور على إصدار المستند هذا.",
+    "There is a newer version. Read it and accept it.": "يوجد إصدار أحدث. اقرأه ووافق عليه.",
+    "Please accept the latest privacy policy and terms to continue.": "يرجى الموافقة على أحدث سياسة خصوصية وشروط للمتابعة.",
+    "You must accept the privacy policy and terms to sign up.": "يجب أن توافق على سياسة الخصوصية والشروط لإتمام التسجيل.",
+    "Thank you, your acceptance was recorded.": "شكرًا لك، تم تسجيل موافقتك.",
+    "Draft saved.": "تم حفظ المسودة.",
+    "Draft deleted.": "تم حذف المسودة.",
+    "Version published.": "تم نشر الإصدار.",
+    "Document kind": "نوع المستند",
+    "Document version": "إصدار المستند",
+    "Title": "العنوان",
+    "Arabic title": "العنوان بالعربية",
+    "English title": "العنوان بالإنجليزية",
+    "Text": "النص",
+    "Arabic text": "النص بالعربية",
+    "English text": "النص بالإنجليزية",
+    "Users must accept again": "يجب على المستخدمين الموافقة مرة أخرى",
+    "Accepted versions": "الإصدارات الموافق عليها",
+    "Items per page": "عدد العناصر في الصفحة",
+    "User": "المستخدم"
+}

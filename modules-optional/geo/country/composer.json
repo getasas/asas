@@ -1,0 +1,19 @@
+{
+    "name": "kit/geo",
+    "description": "Countries, the root of the geo levels: admin CRUD, public list, seeder, and the country on addresses.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Geo\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Geo\\GeoServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

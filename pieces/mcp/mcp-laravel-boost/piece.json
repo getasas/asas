@@ -1,0 +1,30 @@
+{
+    "name": "mcp-laravel-boost",
+    "title": { "en": "Laravel Boost", "ar": "Laravel Boost" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Laravel Boost: the agent reads the app's schema, logs and the Laravel docs.",
+    "description": "The MCP server of Laravel Boost, started with artisan from backend/. It gives the agent the database schema, read queries, log entries, the last error and a search of the Laravel documentation. It needs the dev package laravel/boost in backend/, which the developer installs.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-laravel-boost"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": ["php"],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "none"
+    }
+}

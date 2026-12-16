@@ -1,0 +1,19 @@
+{
+    "name": "kit/wallet",
+    "description": "Append-only integer-minor-unit wallet ledger with a locked service, admin adjust and a ledger verifier.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Wallet\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Wallet\\WalletServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

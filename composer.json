@@ -1,0 +1,18 @@
+{
+    "name": "asas/asas",
+    "description": "Asas: start a Laravel API project from a plan, with modules, AI rules and git delivery.",
+    "type": "library",
+    "license": "proprietary",
+    "keywords": ["laravel", "starter-kit", "scaffolding", "arabic", "api"],
+    "bin": ["bin/asas"],
+    "require": {
+        "php": ">=8.3",
+        "ext-ctype": "*",
+        "ext-json": "*",
+        "ext-mbstring": "*"
+    },
+    "suggest": {
+        "ext-zip": "Needed only to read a client document in Word format (.docx).",
+        "ext-dom": "Needed only to read a client document in Word format (.docx)."
+    }
+}

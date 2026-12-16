@@ -1,0 +1,27 @@
+{
+    "name": "favorites",
+    "title": { "en": "Favorites", "ar": "المفضلة" },
+    "version": "0.1.0",
+    "group": "Marketplace",
+    "description": "Favorites: a logged-in user saves or follows items and lists them newest first, hidden or deleted items left out; a cheap check for a list of ids. Each item type is registered with its own visibility rule and public shape (providers ship as a link; a project registers its own models). No counts, no notifications to followers. Needs identity.",
+    "summary": "Users save or follow items, such as providers, and see them in one list.",
+    "status": "ready",
+    "covers": {
+        "en": ["favorites", "favourite list", "wishlist", "save for later", "bookmark", "follow a provider", "followed stores", "saved items"],
+        "ar": ["المفضلة", "قائمة المفضلة", "قائمة الأمنيات", "حفظ لوقت لاحق", "متابعة مقدم الخدمة", "متابعة المتاجر", "العناصر المحفوظة"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [
+        "providers (link): users can save a provider; only active providers are shown, with name and logo"
+    ],
+    "depends": ["identity"],
+    "env": [],
+    "routes": [
+        "GET    /api/v1/client/favorites?type=&per_page=          client.favorites.index (newest first, hidden and deleted items left out)",
+        "GET    /api/v1/client/favorites/check?type=&ids=1,2      client.favorites.check (which of these ids are favorites, up to 100)",
+        "PUT    /api/v1/client/favorites/{type}/{id}             client.favorites.add (again is fine; 404 for an unknown or hidden item)",
+        "DELETE /api/v1/client/favorites/{type}/{id}             client.favorites.remove (always succeeds)"
+    ],
+    "commands": []
+}

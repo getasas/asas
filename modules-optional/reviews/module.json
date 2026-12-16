@@ -1,0 +1,46 @@
+{
+    "name": "reviews",
+    "title": { "en": "Ratings and reviews", "ar": "التقييمات والمراجعات" },
+    "version": "0.2.0",
+    "group": "Marketplace",
+    "description": "Ratings and reviews: stars on a reviewed model (a provider) after a completed source (a booking), one overall rating or several criteria the admin manages, one review per source and only by its customer, a window to write and to edit, optional moderation, admin hide and approve, one reply by the provider, stored averages kept correct under concurrent writes (locked recompute). Links with bookings and notifications are optional.",
+    "summary": "Customers rate and review a provider after a completed booking; the provider can reply.",
+    "status": "ready",
+    "covers": {
+        "en": ["reviews", "ratings", "star rating", "rate a salon", "rate a provider after a booking", "multi-criteria rating", "customer reviews", "review moderation", "provider replies to reviews", "average rating"],
+        "ar": ["التقييمات", "تقييم", "تقييم الصالون", "تقييم مقدم الخدمة بعد الحجز", "تقييم بعدة معايير", "آراء العملاء", "مراجعة التقييمات قبل النشر", "رد مقدم الخدمة على التقييم", "متوسط التقييم", "النجوم"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "criteria", "label": "What is rated", "question": "Is a review one overall star rating (single), or one rating for each criterion the admin manages, such as quality, time, cleanliness (multi)?", "choices": ["single", "multi"], "choiceLabels": { "single": "One overall rating", "multi": "Several criteria" }, "default": "single", "env": "REVIEWS_CRITERIA", "structural": false, "reversible": true },
+        { "key": "moderation", "label": "When reviews are shown", "question": "Is a review visible at once (publish), or hidden until an admin approves it (pending)?", "choices": ["publish", "pending"], "choiceLabels": { "publish": "At once", "pending": "After admin approval" }, "default": "publish", "env": "REVIEWS_MODERATION", "structural": false, "reversible": true },
+        { "key": "window-days", "label": "Days to write a review", "question": "Up to how many days after a booking is completed can the customer review it?", "choices": ["7", "14", "30", "90", "none"], "choiceLabels": { "7": "7 days", "14": "14 days", "30": "30 days", "90": "90 days", "none": "No limit" }, "default": "30", "env": "REVIEWS_WINDOW_DAYS", "structural": false, "reversible": true },
+        { "key": "edit-hours", "label": "Hours to edit a review", "question": "For how many hours after writing can the customer edit the review (off = never)?", "choices": ["off", "24", "48", "168"], "choiceLabels": { "off": "Never", "24": "24 hours", "48": "48 hours", "168": "7 days" }, "default": "48", "env": "REVIEWS_EDIT_HOURS", "structural": false, "reversible": true },
+        { "key": "ask-after-booking", "label": "Ask for a review", "question": "Is the customer asked for a review (an inbox notification) when a booking is completed? Needs bookings and notifications.", "choices": ["on", "off"], "choiceLabels": { "on": "On", "off": "Off" }, "default": "on", "env": "REVIEWS_ASK_AFTER_BOOKING", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings (link): a completed booking is the source of a review of its provider; the request after completion",
+        "providers: the owner and managers read their reviews and reply once (ability reviews.reply); without it there is no reply and no provider route",
+        "notifications: the request for a review after a completed booking (without it nothing is sent)"
+    ],
+    "depends": ["identity"],
+    "env": [
+        { "key": "REVIEWS_CRITERIA", "default": "single", "description": "single | multi" },
+        { "key": "REVIEWS_MODERATION", "default": "publish", "description": "publish | pending" },
+        { "key": "REVIEWS_WINDOW_DAYS", "default": "30", "description": "7 | 14 | 30 | 90 | none: days after completion to write a review" },
+        { "key": "REVIEWS_EDIT_HOURS", "default": "48", "description": "off | 24 | 48 | 168: hours to edit after writing" },
+        { "key": "REVIEWS_ASK_AFTER_BOOKING", "default": "on", "description": "on | off: ask the customer for a review when a booking is completed" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/reviews?reviewable_type=&reviewable_id=       client.reviews.index (public, no login: published reviews, the stored summary, first names only)",
+        "GET  /api/v1/client/reviews/criteria                              client.reviews.criteria (public: single or multi and the active criteria)",
+        "GET  /api/v1/client/reviews/mine                                  client.reviews.mine (the author's own reviews with their status)",
+        "POST /api/v1/client/reviews, PUT|DELETE /{review}                  client.reviews.store, update, destroy (source_type + source_id, stars or scores, comment)",
+        "GET  /api/v1/provider/{provider}/reviews                          provider.reviews.index (reviews.reply; with providers)",
+        "POST /api/v1/provider/{provider}/reviews/{review}/reply           provider.reviews.reply (once)",
+        "GET  /api/v1/admin/reviews, /{review}                             admin.reviews.index, show (rbac.auto)",
+        "POST /api/v1/admin/reviews/{review}/hide|unhide|approve           admin.reviews.hide, unhide, approve",
+        "GET|POST /api/v1/admin/review-criteria, PUT /{criterion}          admin.review-criteria.index, store, update (multi mode)"
+    ],
+    "commands": ["reviews:rebuild-aggregates"]
+}

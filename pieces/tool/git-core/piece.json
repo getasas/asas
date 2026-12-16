@@ -1,0 +1,81 @@
+{
+    "name": "git-core",
+    "title": { "en": "Git basics", "ar": "أساسيات git" },
+    "kind": "tool",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "Git and delivery",
+    "summary": "The git basics every project has: ignore rules, line endings, branch names.",
+    "description": "The .gitignore and .gitattributes of the project, and the names of its branches and remotes, used by every piece that names one.",
+    "depends": [],
+    "conflicts": [],
+    "legal": false,
+    "always": true,
+    "template": [
+        "_gitignore",
+        ".gitattributes"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [
+        {
+            "key": "base-branch",
+            "type": "text",
+            "question": "Name of the branch work is merged into in the agency repository.",
+            "default": "main",
+            "pattern": "^[A-Za-z0-9._/-]+$",
+            "var": "BASE_BRANCH",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "staging-branch",
+            "type": "text",
+            "question": "Name of the staging branch in the client repository.",
+            "default": "dev",
+            "pattern": "^[A-Za-z0-9._/-]+$",
+            "var": "STAGING_BRANCH",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "production-branch",
+            "type": "text",
+            "question": "Name of the production branch in the client repository.",
+            "default": "master",
+            "pattern": "^[A-Za-z0-9._/-]+$",
+            "var": "PRODUCTION_BRANCH",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "remote",
+            "type": "text",
+            "question": "Name of the git remote of the agency repository.",
+            "default": "origin",
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "var": "REMOTE",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "client-remote",
+            "type": "text",
+            "question": "Name of the git remote of the client repository.",
+            "default": "client",
+            "pattern": "^[A-Za-z0-9._-]+$",
+            "var": "CLIENT_REMOTE",
+            "structural": false,
+            "reversible": true
+        }
+    ],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

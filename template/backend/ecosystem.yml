@@ -1,0 +1,21 @@
+apps:
+  - name: {{PROJECT}} main queue
+    script: artisan
+    exec_mode: fork
+    interpreter: php
+    instances: 1
+    args:
+      - queue:work
+      - --tries=5
+      - --sleep=1
+
+  - name: {{PROJECT}} notifications queue
+    script: artisan
+    exec_mode: fork
+    interpreter: php
+    instances: 1
+    args:
+      - queue:work
+      - --queue=notifications
+      - --tries=5
+      - --sleep=1

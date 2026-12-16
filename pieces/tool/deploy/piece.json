@@ -1,0 +1,36 @@
+{
+    "name": "deploy",
+    "title": { "en": "Server deploy script", "ar": "سكربت النشر على الخادم" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "A deploy script for a server that pulls from git, with its runbook.",
+    "description": "gitship/deploy.sh, copied once to the server (pull, production check, composer, migrate, restart workers, health check) and .docs/DEPLOYMENT.md.",
+    "depends": [
+        "git-core",
+        "docs-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "gitship/deploy.sh",
+        ".docs/DEPLOYMENT.md"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".docs/DEPLOYMENT.md",
+            "gitship/deploy.sh",
+            "deploy.sh"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

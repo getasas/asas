@@ -1,0 +1,23 @@
+{
+    "name": "kit/exports",
+    "description": "Excel and CSV exports of admin lists: a registry other lists plug into, queued and streamed to a private file, an expiring signed download link, pruning after a few days.",
+    "version": "0.1.0",
+    "require": {
+        "ext-zip": "*",
+        "openspout/openspout": "^4.28"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\Exports\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Exports\\ExportsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

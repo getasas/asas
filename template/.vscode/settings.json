@@ -1,0 +1,14 @@
+{
+  "terminal.integrated.profiles.windows": {
+    "PowerShell (gitship)": {
+      "source": "PowerShell",
+      "args": [
+        "-NoExit",
+        "-Command",
+        "if (Test-Path .\\gitship\\ship.ps1) { . .\\gitship\\ship.ps1 }"
+      ]
+    }
+  },
+  "terminal.integrated.defaultProfile.windows": "PowerShell (gitship)",
+  "terminal.integrated.environmentChangesIndicator": "off"
+}

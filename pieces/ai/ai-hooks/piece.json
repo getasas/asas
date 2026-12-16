@@ -1,0 +1,34 @@
+{
+    "name": "ai-hooks",
+    "title": { "en": "Safety hooks", "ar": "خطافات الحماية" },
+    "kind": "ai",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "Hooks that guard shipped migrations and format PHP after each edit.",
+    "description": "Two Claude Code hooks: one blocks edits to a migration git already tracks once the project has a tag, one runs Pint on the PHP file the agent just changed. They need a real php executable on PATH.",
+    "depends": [
+        "ai-laravel"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/hooks/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".claude/hooks/README.md"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [
+            "php"
+        ],
+        "secrets": []
+    }
+}

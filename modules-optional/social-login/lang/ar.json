@@ -1,0 +1,21 @@
+{
+    "This sign-in method is not available.": "طريقة تسجيل الدخول هذه غير متاحة.",
+    "We could not confirm this sign-in. Please try again.": "تعذّر التحقق من تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "This sign-in request has expired. Please try again.": "انتهت صلاحية طلب تسجيل الدخول. يرجى المحاولة مرة أخرى.",
+    "There is no verified email on this account. Please sign in another way.": "لا يوجد بريد إلكتروني موثّق في هذا الحساب. يرجى تسجيل الدخول بطريقة أخرى.",
+    "An account with this email already exists. Sign in to it, then link :provider from your profile.": "يوجد حساب بهذا البريد الإلكتروني. سجّل الدخول إليه ثم اربط حساب :provider من ملفك الشخصي.",
+    "This account is not available.": "هذا الحساب غير متاح.",
+    "Admin accounts sign in with a password.": "حسابات الإدارة تسجّل الدخول بكلمة المرور.",
+    "This :provider account is linked to another user.": "حساب :provider هذا مرتبط بمستخدم آخر.",
+    "Another :provider account is already linked. Unlink it first.": "يوجد حساب :provider آخر مرتبط بالفعل. ألغِ ربطه أولاً.",
+    ":provider is not linked to your account.": "حساب :provider غير مرتبط بحسابك.",
+    "This is your only way to sign in. Set a password or verify an email or phone first.": "هذه طريقتك الوحيدة لتسجيل الدخول. عيّن كلمة مرور أو وثّق بريدًا إلكترونيًا أو رقم جوال أولاً.",
+    ":provider was linked to your account.": "تم ربط حساب :provider بحسابك.",
+    ":provider was unlinked from your account.": "تم إلغاء ربط حساب :provider من حسابك.",
+    "A sign-in method was added to your account": "أُضيفت طريقة تسجيل دخول إلى حسابك",
+    ":provider sign-in was linked to your account.": "تم ربط تسجيل الدخول عبر :provider بحسابك.",
+    ":provider sign-in was linked to your account. If you did not do this, contact support at once.": "تم ربط تسجيل الدخول عبر :provider بحسابك. إذا لم تقم بذلك، تواصل مع الدعم فورًا.",
+    "Sign-in token": "رمز تسجيل الدخول",
+    "Nonce": "الرمز العشوائي",
+    "Authorization code": "رمز التفويض"
+}

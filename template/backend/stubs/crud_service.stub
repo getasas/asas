@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use App\Core\Service\BaseCRUDService;
+use App\Core\Traits\SyncsTranslations;
+use {{ modelNamespace }};
+
+/**
+ * {{ modelName }} CRUD service — handles read + write in a single class.
+ *
+ * @package {{ namespace }}
+ */
+class {{ className }} extends BaseCRUDService
+{
+    use SyncsTranslations; // Remove if model is not translatable
+
+    public function __construct()
+    {
+        parent::__construct(new {{ modelName }}());
+    }
+
+    # ── Hooks (override only what you need) ───────────────────────────────────
+
+    // public function beforeSave(Request $request, Model $model): mixed { return null; }
+    // public function syncRelations(Request $request, Model $model): void {}
+    // public function afterSave(Request $request, Model $model): void {}
+    // public function beforeDestroy(Model $model): void {}
+    // public function afterDestroy(Model $model): void {}
+}

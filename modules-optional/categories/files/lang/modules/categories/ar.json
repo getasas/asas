@@ -1,0 +1,18 @@
+{
+    "Image": "الصورة",
+    "Is Active": "حالة التفعيل",
+    "Item": "العنصر",
+    "Items": "العناصر",
+    "List": "القائمة",
+    "Name (:locale)": "الاسم (:locale)",
+    "Nothing confirms that this item is unused, so it cannot be deleted. Turn it off instead.": "لا شيء يؤكد أن هذا العنصر غير مستخدم، لذلك لا يمكن حذفه. عطّله بدلاً من ذلك.",
+    "Parent Category": "التصنيف الأعلى",
+    "Slug (:locale)": "المعرّف النصي (:locale)",
+    "Sort Order": "ترتيب العرض",
+    "The items must belong to the same list and the same parent.": "يجب أن تنتمي العناصر إلى القائمة نفسها وإلى العنصر الأعلى نفسه.",
+    "The list of an item cannot be changed.": "لا يمكن تغيير قائمة العنصر.",
+    "The parent must be another item of the same list.": "يجب أن يكون العنصر الأعلى عنصراً آخر من القائمة نفسها.",
+    "This item has sub-items and cannot be deleted. Turn it off instead, or delete them first.": "لهذا العنصر عناصر فرعية ولا يمكن حذفه. عطّله بدلاً من ذلك، أو احذف العناصر الفرعية أولاً.",
+    "This item is in use and cannot be deleted. Turn it off instead.": "هذا العنصر مستخدم ولا يمكن حذفه. عطّله بدلاً من ذلك.",
+    "This list does not exist.": "هذه القائمة غير موجودة."
+}

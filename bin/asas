@@ -1,0 +1,4 @@
+#!/usr/bin/env php
+<?php
+// Composer names the command after this file: `asas`. It runs the engine's own launcher.
+require __DIR__.'/../engine/bin/kit';

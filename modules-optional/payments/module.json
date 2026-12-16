@@ -1,0 +1,113 @@
+{
+    "name": "payments",
+    "title": { "en": "Card payments", "ar": "الدفع بالبطاقة" },
+    "version": "0.11.1",
+    "group": "Money",
+    "description": "Online payments through a swappable gateway driver (stub, moyasar, tap, hyperpay, paytabs, stripe): integer minor units, verified idempotent webhooks, reconcile command. Payments are in the project currency only; a create the gateway did not answer stays pending (in doubt) until a webhook or reconcile finds the charge. Tap reports no fee, so Tap figures are before gateway fees. Does not depend on wallet.",
+    "summary": "Customers pay by card through the client's payment gateway, such as Tap or Moyasar.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["online payment", "pay by card, mada or Apple Pay", "payment gateway", "refunds", "marketplace split payments"],
+        "ar": ["الدفع الإلكتروني", "الدفع بالبطاقة أو مدى أو أبل باي", "بوابة الدفع", "استرجاع المبالغ", "تقسيم المدفوعات بين البائعين"]
+    },
+    "conflicts": [],
+    "options": [
+        {
+            "key": "driver",
+            "label": "Payment gateway",
+            "question": "Which payment gateway will the client use?",
+            "choices": ["stub", "moyasar", "tap", "hyperpay", "paytabs", "stripe"],
+            "choiceLabels": { "stub": "Test gateway (no real money)", "moyasar": "Moyasar", "tap": "Tap", "hyperpay": "HyperPay", "paytabs": "PayTabs", "stripe": "Stripe" },
+            "default": "stub",
+            "env": "PAYMENTS_DRIVER",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "capture",
+            "label": "When the money is taken",
+            "question": "Take the money when the customer pays (auto), or only authorize it and capture or void later (manual, e.g. charge on delivery)?",
+            "choices": ["auto", "manual"],
+            "choiceLabels": { "auto": "When the customer pays", "manual": "Held, taken later" },
+            "default": "auto",
+            "env": "PAYMENTS_CAPTURE",
+            "structural": false,
+            "reversible": true
+        },
+        {
+            "key": "split",
+            "label": "Gateway pays sellers directly",
+            "question": "Is this a marketplace where the gateway pays each seller their part of a payment directly (on, Tap only), or does all the money go to the platform (off)?",
+            "choices": ["off", "on"],
+            "choiceLabels": { "off": "Off", "on": "On" },
+            "default": "off",
+            "env": "PAYMENTS_SPLIT",
+            "structural": false,
+            "reversible": true,
+            "legal": true
+        },
+        {
+            "key": "saved-cards",
+            "label": "Save cards for later charges",
+            "question": "May a customer who agrees have the card of a payment saved, so the app can charge it later without them (for example automatic subscription renewal)? Saves only the gateway token, never the card number.",
+            "choices": ["off", "on"],
+            "choiceLabels": { "off": "Off", "on": "On" },
+            "default": "off",
+            "env": "PAYMENTS_SAVED_CARDS",
+            "structural": false,
+            "reversible": true,
+            "legal": true
+        },
+        {
+            "key": "fees",
+            "label": "Who pays gateway fees",
+            "question": "Who bears the fee the payment gateway keeps on each payment: the platform (out of its commission) or the provider (deducted from the provider's share, which the platform's terms must say)? With Tap, provider is refused at boot: Tap takes its fee from the marketplace, so it would be a debt to collect.",
+            "choices": ["platform", "provider"],
+            "choiceLabels": { "platform": "The platform", "provider": "The provider" },
+            "default": "platform",
+            "env": "PAYMENTS_FEES",
+            "structural": false,
+            "reversible": true
+        }
+    ],
+    "integrations": ["Merchant account with the chosen gateway (Moyasar, Tap, HyperPay, PayTabs or Stripe): secret key and webhook secret", "Sandbox proof not done in the kit: the first project choosing a gateway runs the README sandbox runbook with its own test keys before going live, and keeps PAYMENTS_TESTED off for that driver until it passed"],
+    "depends": ["identity", "ledger"],
+    "env": [
+        { "key": "PAYMENTS_DRIVER", "default": "stub", "description": "stub | moyasar | tap | hyperpay | paytabs | stripe (stub is refused in production)" },
+        { "key": "PAYMENTS_CAPTURE", "default": "auto", "description": "auto | manual (authorize, then capture or void; moyasar and stub only, refused at boot otherwise)" },
+        { "key": "PAYMENTS_SPLIT", "default": "off", "description": "off | on (marketplace: the gateway pays each destination its part; tap only, refused at boot otherwise; production needs tap:split in PAYMENTS_TESTED)" },
+        { "key": "PAYMENTS_FEES", "default": "platform", "description": "platform | provider (who bears the gateway's fee: out of the platform's commission, or deducted from the provider's share; provider is refused at boot with tap)" },
+        { "key": "PAYMENTS_METHODS", "default": "card,mada,applepay", "description": "Methods offered: card, mada, applepay, stcpay (enable them in the gateway dashboard too)" },
+        { "key": "MOYASAR_PUBLISHABLE_KEY", "default": "", "description": "Moyasar publishable key (manual capture: the client's Moyasar form)" },
+        { "key": "PAYMENTS_SAVED_CARDS", "default": "off", "description": "off or on: a customer who agrees can have the card of a payment saved and charged later (tap, moyasar and stub only, refused at boot otherwise; production needs <driver>:charge_saved in PAYMENTS_TESTED)" },
+        { "key": "PAYMENTS_STUB_CHARGE", "default": "paid", "description": "Stub driver only (development and tests; ignored in production, where the stub does not run): what a saved-card charge answers: paid | declined | pending | refused | timeout. Set declined to see renewal retries and grace" },
+        { "key": "PAYMENTS_CARD_CONSENT_VERSION", "default": "1", "description": "Name of the consent wording shown to the customer; stored with each saved card" },
+        { "key": "PAYMENTS_TESTED", "default": "", "description": "driver:feature pairs proven in the gateway sandbox, e.g. moyasar:pay,moyasar:refund (production refuses the rest). Leave empty until this project ran the README sandbox runbook with its own test keys" },
+        { "key": "PAYMENTS_RETURN_URL", "default": "", "description": "Where the gateway sends the customer back (defaults to APP_URL)" },
+        { "key": "MOYASAR_SECRET_KEY", "default": "", "description": "Moyasar secret key" },
+        { "key": "MOYASAR_WEBHOOK_SECRET", "default": "", "description": "Moyasar webhook secret token" },
+        { "key": "TAP_SECRET_KEY", "default": "", "description": "Tap secret key" },
+        { "key": "HYPERPAY_BASE_URL", "default": "https://eu-test.oppwa.com", "description": "HyperPay API base" },
+        { "key": "HYPERPAY_ACCESS_TOKEN", "default": "", "description": "HyperPay access token" },
+        { "key": "HYPERPAY_ENTITY_ID", "default": "", "description": "HyperPay entity id" },
+        { "key": "HYPERPAY_WEBHOOK_KEY", "default": "", "description": "HyperPay webhook decryption key" },
+        { "key": "PAYTABS_BASE_URL", "default": "https://secure.paytabs.sa", "description": "PayTabs region base URL" },
+        { "key": "PAYTABS_PROFILE_ID", "default": "", "description": "PayTabs profile id" },
+        { "key": "PAYTABS_SERVER_KEY", "default": "", "description": "PayTabs server key" },
+        { "key": "STRIPE_SECRET_KEY", "default": "", "description": "Stripe secret key" },
+        { "key": "STRIPE_WEBHOOK_SECRET", "default": "", "description": "Stripe webhook signing secret" }
+    ],
+    "routes": [
+        "POST /api/v1/client/payments                    client.payments.store (Idempotency-Key required)",
+        "GET  /api/v1/client/payments/{payment}          client.payments.show",
+        "GET  /api/v1/client/payment-cards, DELETE /{card}  client.payment-cards.index, destroy (saved cards; 422 while saved-cards is off)",
+        "GET  /api/v1/admin/payments                     admin.payments.index (rbac.auto)",
+        "POST /api/v1/admin/payments/{payment}/chargebacks  admin.payments.chargebacks.store (a lost dispute; rbac.auto)",
+        "POST /api/v1/admin/payment-chargebacks/{chargeback}/won  admin.payments.chargebacks.won (rbac.auto)",
+        "POST /api/v1/admin/payment-refunds/{refund}/split  admin.payments.refunds.split (split of a dashboard refund; rbac.auto)",
+        "POST /api/v1/admin/payment-refunds/{refund}/borne-by-platform  admin.payments.refunds.borne (rbac.auto)",
+        "POST /api/v1/webhooks/payments/{driver}         webhooks.payments (no auth, signature verified)"
+    ],
+    "commands": ["payments:reconcile", "payments:resolve-refund", "payments:scrub-webhook-secrets"]
+}

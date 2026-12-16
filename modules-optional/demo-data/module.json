@@ -1,0 +1,39 @@
+{
+    "name": "demo-data",
+    "title": { "en": "Sample data", "ar": "بيانات تجريبية" },
+    "version": "0.1.1",
+    "group": "Admin and system",
+    "type": "package",
+    "description": "Demo data so a new project can be tried at once: Saudi demo customers and providers (Arabic and English names), and, for each module installed, its demo rows made through the module's own services (providers with members, services and hours, categories, bookings in every state, offers approved and waiting, reviews, a chat, subscription plans, addresses, static pages). Local only: it seeds on migrate --seed when APP_ENV=local, never on a server; every row is marked and removed by demo:purge; check:production fails while any demo row or demo account is left. Bookings are unpaid (at the venue): no payment, ledger, commission or invoice row is ever written. Not in any preset: picking the module is the choice, made when the project starts.",
+    "summary": "Fills a new app on a local machine with sample customers, providers and bookings.",
+    "status": "ready",
+    "covers": {
+        "en": ["demo data", "sample data", "seed data", "fake data to try the app", "try the app at once", "demo accounts"],
+        "ar": ["بيانات تجريبية", "بيانات وهمية", "بيانات للعرض", "تجربة التطبيق", "حسابات تجريبية"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "seed", "label": "Add demo data on setup", "question": "Does php artisan migrate --seed add the demo data on a local machine (on), or only demo:reset does (off)? It never seeds outside APP_ENV=local.", "choices": ["on", "off"], "choiceLabels": { "on": "On", "off": "Off" }, "default": "on", "env": "DEMO_DATA_SEED", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "identity: three demo customers (and a demo admin when there is none), each <key>@demo.test with one random password printed once and written to .docs/private/demo-logins.md",
+        "providers: four providers in Riyadh, Jeddah, Dammam and Khobar, three approved by the admin and one waiting; with providers.members=team the Riyadh one also has a manager and a staff member who accepted an invite",
+        "categories: four service categories (grooming, car care, dental, home cleaning) in Arabic and English",
+        "bookings: three services, weekly hours and a day off per approved provider, and eleven bookings through BookingFlow: completed, no-show, accepted, requested, cancelled and rejected; unpaid (at the venue) whatever bookings.payment says",
+        "offers: an approved offer and one waiting for the admin (both live with offers.approval=off)",
+        "reviews: reviews of the completed bookings (per criterion with reviews.criteria=multi), one with the provider's reply, one waiting with reviews.moderation=pending",
+        "chat: a short conversation on an accepted booking (needs the chat + bookings link)",
+        "subscriptions: three plans (basic with a trial, pro monthly with its own commission, pro yearly), no subscriber",
+        "addresses: one address per demo customer",
+        "static-pages: about-us and privacy policy pages and three FAQs, only when the project has none"
+    ],
+    "depends": ["identity"],
+    "env": [
+        { "key": "DEMO_DATA_SEED", "default": "on", "description": "on | off: migrate --seed adds the demo data on a local machine (APP_ENV=local only); set it off on every server" }
+    ],
+    "routes": [],
+    "commands": [
+        "demo:purge   removes every marked demo row (newest first, in one transaction; stops and names a row another record still needs); any environment, asks first in production (--force)",
+        "demo:reset   demo:purge then seeds again with a new password; local and testing only"
+    ]
+}

@@ -1,0 +1,21 @@
+{
+    "Address": "العنوان",
+    "Address created": "تم إضافة العنوان بنجاح",
+    "Address deleted": "تم حذف العنوان بنجاح",
+    "Address retrieved": "تم جلب العنوان بنجاح",
+    "Address updated": "تم تحديث العنوان بنجاح",
+    "Addresses retrieved": "تم جلب العناوين بنجاح",
+    "Building number": "رقم المبنى",
+    "City": "المدينة",
+    "Country": "الدولة",
+    "Default": "العنوان الافتراضي",
+    "Default address updated": "تم تحديث العنوان الافتراضي بنجاح",
+    "District": "الحي",
+    "Latitude": "خط العرض",
+    "Longitude": "خط الطول",
+    "Name": "الاسم",
+    "Notes": "الملاحظات",
+    "Phone code": "مفتاح الدولة",
+    "Region": "المنطقة",
+    "Street name": "اسم الشارع"
+}

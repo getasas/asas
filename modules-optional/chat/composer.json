@@ -1,0 +1,19 @@
+{
+    "name": "kit/chat",
+    "description": "Chat inside a record: one thread per record (a booking, an order, any model), participants given by the record's module, polled with a cursor, attachments through Media, notification on a new message.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Chat\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Chat\\ChatServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

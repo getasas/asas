@@ -1,0 +1,35 @@
+{
+    "name": "coupons",
+    "title": { "en": "Coupons", "ar": "كوبونات الخصم" },
+    "version": "0.1.0",
+    "group": "Money",
+    "description": "Discount codes a customer types at checkout: percent (with an optional largest amount) or a fixed amount, start and end, total and per-person use limits, a minimum order, for everything or for bookings or subscriptions only. The customer can check a code before paying. A use is reserved under a lock when the order is made and given back when it is cancelled, rejected or never paid. The option funded-by says who pays for the discount: the platform (the provider is paid in full; recorded in the ledger) or the provider (the price is simply lower). Needs identity and ledger; works with bookings and subscriptions when they are installed.",
+    "summary": "Customers type a code at checkout and pay less.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["coupons", "discount codes", "promo codes", "voucher codes", "enter a code at checkout", "percent or fixed amount discount", "limited number of uses per code", "first order discount code"],
+        "ar": ["الكوبونات", "كوبون الخصم", "أكواد الخصم", "رمز ترويجي", "إدخال كود الخصم عند الدفع", "خصم بنسبة أو مبلغ ثابت", "عدد استخدامات محدود للكود", "قسائم الخصم"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "funded-by", "label": "Who pays the discount", "question": "Who pays for a coupon's discount? The platform (platform): the discount is the platform's cost and codes work only on money paid in the app; with split payouts the provider gets the same share as without the code (the platform's commission is lower), without them the kit records no provider share, so pay providers on the price before the code. The provider (provider): the price is simply lower, so the provider's share and the commission are lower too; pick this for a single business that is its own provider. It changes who loses money, so another value than the default must be acknowledged.", "choices": ["platform", "provider"], "choiceLabels": { "platform": "The platform pays", "provider": "The provider pays" }, "default": "platform", "env": "COUPONS_FUNDED_BY", "structural": false, "reversible": true, "legal": true },
+        { "key": "stacking", "label": "Coupons with offers", "question": "May a code be used on a booking that already has a provider's offer? No (off): the code is refused. Yes (on): the code applies to the price after the offer.", "choices": ["off", "on"], "choiceLabels": { "off": "One or the other", "on": "Both together" }, "default": "off", "env": "COUPONS_STACKING", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings: the booking request takes coupon_code; a use is given back on cancel and reject. A platform-funded code is refused unless bookings are paid online (the platform never touches money paid to the provider). With PAYMENTS_SPLIT=on a platform-funded discount can be at most the platform's commission (with its VAT) of that booking",
+        "subscriptions: subscribe and pay take coupon_code, for the period being paid; never for an automatic charge or a free trial",
+        "payments: a platform-funded discount is recorded in the ledger when the order is paid and reversed with its refunds"
+    ],
+    "depends": ["identity", "ledger"],
+    "env": [
+        { "key": "COUPONS_FUNDED_BY", "default": "platform", "description": "platform | provider: who pays for the discount" },
+        { "key": "COUPONS_STACKING", "default": "off", "description": "off | on: a code on a booking that already has an offer" }
+    ],
+    "routes": [
+        "POST /api/v1/client/coupons/check                       client.coupons.check (what a code would give; uses nothing)",
+        "CRUD /api/v1/admin/coupons                              admin.coupons.* (rbac.auto)",
+        "GET  /api/v1/admin/coupons/{coupon}/redemptions         admin.coupons.redemptions"
+    ],
+    "commands": []
+}

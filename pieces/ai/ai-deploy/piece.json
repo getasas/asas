@@ -1,0 +1,36 @@
+{
+    "name": "ai-deploy",
+    "title": { "en": "Deploy know-how", "ar": "معرفة النشر" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "The agent knows the deploy runbook and never deploys itself.",
+    "description": "The staging-deploy rule and the deploying skill: the order of work for a deploy, with the user running everything on the server.",
+    "depends": [
+        "ai-laravel",
+        "deploy"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/staging-deploy.md",
+        ".claude/skills/deploying/**"
+    ],
+    "provides": {
+        "rules": [
+            "staging-deploy"
+        ],
+        "skills": [
+            "deploying"
+        ],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

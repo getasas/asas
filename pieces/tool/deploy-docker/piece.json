@@ -1,0 +1,39 @@
+{
+    "name": "deploy-docker",
+    "title": { "en": "Docker deploy", "ar": "النشر عبر Docker" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "A production Docker image and compose file for the API, its queue worker and its scheduler, with a runbook.",
+    "description": "backend/Dockerfile, backend/.dockerignore and backend/compose.production.yml (app, queue worker, scheduler) and .docs/DEPLOYMENT.md. Use it in place of deploy when the server runs containers. Never run on a server yet.",
+    "depends": [
+        "git-core",
+        "docs-core"
+    ],
+    "conflicts": [
+        "deploy"
+    ],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".docs/DEPLOYMENT.md",
+            "backend/Dockerfile",
+            "backend/.dockerignore",
+            "backend/compose.production.yml",
+            "compose.production.yml",
+            "backend/docker/php.ini",
+            "docker/php.ini"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

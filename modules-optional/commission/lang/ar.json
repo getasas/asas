@@ -1,0 +1,11 @@
+{
+    "Document type": "نوع المستند",
+    "From date": "من تاريخ",
+    "Items per page": "عدد العناصر في الصفحة",
+    "Nothing to acknowledge: this line matched.": "لا يوجد ما يستدعي التأكيد: هذا البند مطابق.",
+    "Payment gateway": "بوابة الدفع",
+    "Provider": "مقدم الخدمة",
+    "Status": "الحالة",
+    "This payment gateway cannot report its settlements; nothing was compared.": "بوابة الدفع هذه لا توفر تقارير التسويات، ولذلك لم تتم أي مطابقة.",
+    "To date": "إلى تاريخ"
+}

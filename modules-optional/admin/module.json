@@ -1,0 +1,30 @@
+{
+    "name": "admin",
+    "title": { "en": "Admin panel", "ar": "لوحة الإدارة" },
+    "version": "0.5.0",
+    "group": "Admin and system",
+    "type": "copy-in",
+    "description": "Admin panel API: admin sign-in, own profile, users list and toggle, roles and permissions, supervisors, dashboard counts. Deny-by-default rbac.auto middleware (admin account types only, permission per route name, super admin passes), no self or upward escalation (AdminGuard), permissions:sync command and permission seeder. Other modules' admin screens load only with it.",
+    "summary": "An admin panel where staff sign in, manage users, roles and permissions.",
+    "status": "ready",
+    "covers": {
+        "en": ["admin panel", "admin login", "roles and permissions", "supervisors", "manage users", "dashboard statistics"],
+        "ar": ["لوحة التحكم", "تسجيل دخول المدير", "الأدوار والصلاحيات", "المشرفون", "إدارة المستخدمين", "إحصائيات لوحة التحكم"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["identity"],
+    "env": [],
+    "routes": [
+        "POST /api/v1/admin/auth/login, /logout                     admin.auth.*",
+        "POST /api/v1/admin/auth/login-code, login-code/verify     admin.auth.login-code(.verify) (only with identity.admin-login code or both; with code there is no login route)",
+        "GET|PUT /api/v1/admin/profile, POST /change-password      admin.profile.*",
+        "GET /api/v1/admin/users, /{id}, POST /{id}/toggle-active  admin.users.*",
+        "CRUD /api/v1/admin/roles, GET /permissions                admin.roles.*, admin.permissions.index",
+        "CRUD /api/v1/admin/supervisors                            admin.supervisors.*",
+        "CRUD /api/v1/admin/<type>-accounts (one per extra type)   admin.<type>-accounts.*",
+        "GET /api/v1/admin/dashboard                               admin.dashboard.index"
+    ],
+    "commands": ["permissions:sync"]
+}

@@ -1,0 +1,6 @@
+{
+    "name": "standard",
+    "description": "The usual set a new client API gets. Grows as pieces of the old core are extracted into modules.",
+    "modules": ["identity", "admin", "static-pages", "devices", "geo", "geo-city", "geo-district", "sliders", "contact", "shipping", "audit", "feature-flags", "settings", "notifications", "categories", "addresses"]
+}
+

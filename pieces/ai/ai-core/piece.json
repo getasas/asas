@@ -1,0 +1,47 @@
+{
+    "name": "ai-core",
+    "title": { "en": "AI base rules", "ar": "القواعد الأساسية للذكاء الاصطناعي" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "The base every AI piece needs: CLAUDE.md and the general working rules.",
+    "description": "CLAUDE.md for the project, plus the general working rules: end-of-task summary, finish related work first, checkpoints, design once, where files belong, tests on demand. Also the rules that keep the agent away from .env files.",
+    "depends": [
+        "docs-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "CLAUDE.md",
+        ".claude/rules/handoff-summary.md",
+        ".claude/rules/finish-related-before-next.md",
+        ".claude/rules/inline-checkpoints.md",
+        ".claude/rules/design-once-implement-waves.md",
+        ".claude/rules/workspace-organization.md",
+        ".claude/rules/tests-on-demand.md"
+    ],
+    "provides": {
+        "rules": [
+            "handoff-summary",
+            "finish-related-before-next",
+            "inline-checkpoints",
+            "design-once-implement-waves",
+            "workspace-organization",
+            "tests-on-demand"
+        ],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            "CLAUDE.md",
+            ".claude/rules/",
+            ".claude/skills/"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

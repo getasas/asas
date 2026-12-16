@@ -1,0 +1,16 @@
+{
+    "name": "none",
+    "description": "No AI layer: docs, git delivery, CI and deploy only.",
+    "pieces": [
+        "docs-core",
+        "docs-handoffs",
+        "docs-modules",
+        "git-core",
+        "gitship",
+        "git-hooks",
+        "ci-gitlab",
+        "deploy",
+        "queue-worker",
+        "local-mysql"
+    ]
+}

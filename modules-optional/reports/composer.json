@@ -1,0 +1,19 @@
+{
+    "name": "kit/reports",
+    "description": "Reports and blocking: users report content and other users, admins decide, users block each other. Not statistics.",
+    "version": "0.1.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Reports\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Reports\\ReportsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

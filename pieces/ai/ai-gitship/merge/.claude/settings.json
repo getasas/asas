@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "deny": [
+      "PowerShell(ship*)",
+      "PowerShell(ship-client*)"
+    ]
+  }
+}

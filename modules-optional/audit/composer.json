@@ -1,0 +1,19 @@
+{
+    "name": "kit/audit",
+    "description": "Audit trail: database-backed audit log of model changes and admin actions, admin listing, retention command.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Audit\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Audit\\AuditServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

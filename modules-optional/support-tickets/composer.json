@@ -1,0 +1,19 @@
+{
+    "name": "kit/support-tickets",
+    "description": "Support tickets: a user asks the platform's support for help and gets answers in a thread; staff work from an inbox with assignment, priority and internal notes.",
+    "version": "0.1.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\SupportTickets\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\SupportTickets\\SupportTicketsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

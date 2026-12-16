@@ -1,0 +1,23 @@
+{
+    "name": "geo-district",
+    "title": { "en": "Districts", "ar": "الأحياء" },
+    "version": "0.3.0",
+    "group": "Places and delivery",
+    "description": "Districts of a city (Al Olaya, Nasr City), translated: admin CRUD, public list by city, seeder. With addresses installed, its link adds addresses.district_id.",
+    "summary": "Districts of a city (such as Al Olaya) for users to choose from.",
+    "status": "ready",
+    "covers": {
+        "en": ["districts", "neighbourhoods"],
+        "ar": ["الأحياء", "اختيار الحي"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["geo-city"],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/districts?city_id=          client.geo.districts",
+        "CRUD /api/v1/admin/districts                    admin.districts.* (rbac.auto)"
+    ],
+    "commands": []
+}

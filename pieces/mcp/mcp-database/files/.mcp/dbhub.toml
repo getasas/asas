@@ -1,0 +1,13 @@
+# DBHub configuration for the agent: the LOCAL database only, read-only.
+# The host is fixed on purpose. Never point this file at a staging or production database.
+# Values come from the developer's environment. No password is written here.
+
+[[sources]]
+id = "local"
+dsn = "mysql://${LOCAL_DB_USER}:${LOCAL_DB_PASSWORD}@127.0.0.1:3306/${LOCAL_DB_NAME}"
+
+[[tools]]
+name = "execute_sql"
+source = "local"
+readonly = true
+max_rows = 200

@@ -1,0 +1,5 @@
+{
+    "name": "bare",
+    "description": "Laravel shell and shared plumbing only. Opt-in; only \"the shell boots\" is promised.",
+    "modules": []
+}

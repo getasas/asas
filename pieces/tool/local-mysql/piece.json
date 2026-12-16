@@ -1,0 +1,34 @@
+{
+    "name": "local-mysql",
+    "title": { "en": "Local MySQL", "ar": "MySQL محلي" },
+    "kind": "tool",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "A local MySQL in Docker and the test config that uses it.",
+    "description": "backend/docker-compose.yml (MySQL for local tests) and backend/phpunit.mysql.xml.",
+    "depends": [],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "backend/docker-compose.yml",
+        "backend/phpunit.mysql.xml"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            "docker-compose.yml",
+            "phpunit.mysql.xml"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [
+            "docker"
+        ],
+        "secrets": []
+    }
+}

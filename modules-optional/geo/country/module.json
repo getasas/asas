@@ -1,0 +1,23 @@
+{
+    "name": "geo",
+    "title": { "en": "Countries", "ar": "الدول" },
+    "version": "0.4.0",
+    "group": "Places and delivery",
+    "description": "Countries (translated, phone code and length, currency, nationality, flag): the root of the geo levels. Admin CRUD, public list, seeder. With addresses installed, its link adds addresses.country_id. The levels below are the geo-region, geo-city and geo-district modules.",
+    "summary": "The countries the app works in, with phone codes, currency and flags.",
+    "status": "ready",
+    "covers": {
+        "en": ["countries", "country phone code", "nationality", "app works in more than one country"],
+        "ar": ["الدول", "مفتاح الدولة للجوال", "الجنسية", "التطبيق يعمل في أكثر من دولة"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": [],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/countries                   client.geo.countries",
+        "CRUD /api/v1/admin/countries                    admin.countries.* (rbac.auto)"
+    ],
+    "commands": []
+}

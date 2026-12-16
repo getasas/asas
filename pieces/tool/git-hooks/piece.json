@@ -1,0 +1,32 @@
+{
+    "name": "git-hooks",
+    "title": { "en": "Pre-commit check", "ar": "فحص ما قبل الحفظ" },
+    "kind": "tool",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "Git and delivery",
+    "summary": "A pre-commit hook that checks PHP formatting.",
+    "description": "A git pre-commit hook that runs Pint in test mode on the staged PHP files of backend/.",
+    "depends": [
+        "git-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".githooks/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".githooks/pre-commit"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

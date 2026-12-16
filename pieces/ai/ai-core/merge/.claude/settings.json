@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(cat *.env)",
+      "Bash(cat *.env.local)",
+      "Bash(cat *.env.production)",
+      "Bash(cat *.env.staging)",
+      "Bash(cat *.env.backup)",
+      "PowerShell(Get-Content *.env)",
+      "PowerShell(Get-Content *.env.local)",
+      "PowerShell(Get-Content *.env.production)",
+      "PowerShell(Get-Content *.env.staging)",
+      "PowerShell(Get-Content *.env.backup)",
+      "Read(./.env)",
+      "Read(./backend/.env)",
+      "Read(./backend/.env.local)",
+      "Read(./backend/.env.production)",
+      "Read(./backend/.env.staging)",
+      "Read(./backend/.env.backup)"
+    ]
+  }
+}

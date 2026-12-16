@@ -1,0 +1,19 @@
+{
+    "name": "kit/consent",
+    "description": "Privacy policy and terms versions users must accept: draft and publish, acceptance records as evidence, a gate on signed-in client routes, acceptance at sign-up.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Consent\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Consent\\ConsentServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

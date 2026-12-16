@@ -1,0 +1,23 @@
+{
+    "name": "geo-region",
+    "title": { "en": "Regions", "ar": "المناطق" },
+    "version": "0.3.0",
+    "group": "Places and delivery",
+    "description": "Regions of a country (Riyadh Region, Makkah Region), translated: admin CRUD, public list by country, seeder. With addresses installed, its link adds addresses.region_id. Optional level between country and city.",
+    "summary": "Regions of a country (such as Riyadh Region) for users to choose from.",
+    "status": "ready",
+    "covers": {
+        "en": ["regions", "provinces"],
+        "ar": ["المناطق", "المناطق الإدارية"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["geo"],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/regions?country_id=         client.geo.regions",
+        "CRUD /api/v1/admin/regions                      admin.regions.* (rbac.auto)"
+    ],
+    "commands": []
+}

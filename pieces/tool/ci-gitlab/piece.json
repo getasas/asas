@@ -1,0 +1,33 @@
+{
+    "name": "ci-gitlab",
+    "title": { "en": "GitLab CI", "ar": "التكامل المستمر في GitLab" },
+    "kind": "tool",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "GitLab CI: formatting, dependency audit and the tests on every merge request.",
+    "description": "backend/.gitlab-ci.yml: Pint, composer audit and the test suite on sqlite, on merge requests and on the two deploy branches. It never deploys.",
+    "depends": [
+        "git-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "backend/.gitlab-ci.yml"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".gitlab-ci.yml",
+            "backend/.gitlab-ci.yml"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

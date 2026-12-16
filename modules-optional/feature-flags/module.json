@@ -1,0 +1,23 @@
+{
+    "name": "feature-flags",
+    "title": { "en": "Feature switches", "ar": "مفاتيح الميزات" },
+    "version": "0.2.0",
+    "group": "Admin and system",
+    "description": "Server-side feature toggles with targeting rules (country, version, segment, percentage): admin CRUD with a toggle endpoint, cached evaluation, the feature() helper backed by the database.",
+    "summary": "Admins turn app features on or off for chosen countries, versions or a share of users.",
+    "status": "ready",
+    "covers": {
+        "en": ["turn a feature on or off without an app update", "show a feature to some users only", "gradual rollout"],
+        "ar": ["تفعيل أو إيقاف ميزة بدون تحديث التطبيق", "إظهار ميزة لبعض المستخدمين فقط", "إطلاق تدريجي للميزات"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": [],
+    "env": [],
+    "routes": [
+        "CRUD /api/v1/admin/feature-flags                admin.feature-flags.* (rbac.auto)",
+        "POST /api/v1/admin/feature-flags/{id}/toggle     admin.feature-flags.toggle (rbac.auto)"
+    ],
+    "commands": []
+}

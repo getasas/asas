@@ -1,0 +1,22 @@
+{
+    "name": "kit/social-login",
+    "description": "Sign in with Google and Apple: the app sends the provider's ID token, the server verifies it and signs the user in through identity. Link and unlink from the profile.",
+    "version": "0.1.0",
+    "require": {
+        "firebase/php-jwt": "^7.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\SocialLogin\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\SocialLogin\\SocialLoginServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

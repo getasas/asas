@@ -1,0 +1,30 @@
+{
+    "name": "mcp-trello",
+    "title": { "en": "Trello", "ar": "Trello" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Trello: the agent reads the project's boards and cards.",
+    "description": "Trello's official remote MCP server. The agent reads the boards, lists and cards of one workspace. The developer signs in with a Trello account in the browser and chooses the workspace and the permissions; no key is stored.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-trello"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to Trello in the browser (OAuth) from /mcp in Claude Code and grants Read only."
+    }
+}

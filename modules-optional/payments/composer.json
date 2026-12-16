@@ -1,0 +1,19 @@
+{
+    "name": "kit/payments",
+    "description": "Gateway-agnostic payments: driver interface, Moyasar, Tap, HyperPay, PayTabs and Stripe drivers over Http, verified idempotent webhooks, reconcile command.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Payments\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Payments\\PaymentsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

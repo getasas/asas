@@ -1,0 +1,33 @@
+{
+    "name": "sliders",
+    "title": { "en": "Home banners", "ar": "بانرات الصفحة الرئيسية" },
+    "version": "0.3.0",
+    "group": "Pages and content",
+    "description": "Banners in the app (title, subtitle, image, order): start and end dates, audience (all, guests, signed-in clients), placement, a web link or an in-app record (a provider or an offer), admin CRUD and a cached public listing. With providers installed and the option on, a provider asks for a banner and an admin approves it. Texts are in one language.",
+    "summary": "Banners with dates, audience and placement; providers can ask for their own.",
+    "status": "ready",
+    "covers": {
+        "en": ["home page banners", "slider on the home screen", "promotional images", "scheduled banners", "banners for guests or members", "banner opens an offer or a provider", "providers request banners"],
+        "ar": ["البنرات في الصفحة الرئيسية", "السلايدر في الشاشة الرئيسية", "صور إعلانية", "بنرات بتاريخ بداية ونهاية", "بنرات للزوار أو للعملاء", "البنر يفتح عرضاً أو مقدم خدمة", "طلب مقدمي الخدمة لبنر"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "provider-banners", "label": "Providers ask for banners", "question": "May a provider ask for its own banner, which an admin approves before customers see it (needs the providers module)?", "choices": ["off", "on"], "choiceLabels": { "off": "Off", "on": "On" }, "default": "off", "env": "SLIDERS_PROVIDER_BANNERS", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "providers and approvals: with the option provider-banners on, a provider's owner or manager asks for a banner and an admin approves it in approvals; a banner can also open a provider",
+        "offers: a banner can open an offer, and shows only while the offer is live",
+        "identity: the audience 'clients' (without it nobody signs in)"
+    ],
+    "depends": [],
+    "env": [
+        { "key": "SLIDERS_PROVIDER_BANNERS", "default": "off", "description": "off | on: providers ask for their own banners (needs providers)" },
+        { "key": "SLIDERS_PLACEMENTS", "default": "home", "description": "Comma separated places of the app that show banners, e.g. home,category (home is always one)" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/sliders?placement=&provider_id=  client.content.sliders (public; a client token shows the clients' banners)",
+        "CRUD /api/v1/admin/sliders                          admin.sliders.* (rbac.auto)",
+        "GET|POST /api/v1/provider/{provider}/banners, GET|PUT|DELETE /{banner}   provider.banners.* (banners.manage; option provider-banners)"
+    ],
+    "commands": []
+}

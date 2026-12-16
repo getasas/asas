@@ -1,0 +1,19 @@
+{
+    "name": "kit/feature-flags",
+    "description": "Feature flags: database-backed toggles with targeting rules, admin CRUD and toggle endpoint.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\FeatureFlags\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\FeatureFlags\\FeatureFlagsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

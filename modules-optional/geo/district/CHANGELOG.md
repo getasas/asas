@@ -1,0 +1,28 @@
+# Changelog
+
+## 0.3.0
+
+Arabic and English messages, 2026-12-14. Council: `docs/pieces/council/2026-12-13-arabic-text.md`. New projects only.
+
+- Every message of the module has its Arabic line in `lang/ar.json` (1 line), loaded by the shell's `ModuleServiceProvider`. Lines the shell, geo-city or geo already has are not repeated.
+- `DistrictRequest::attributes()` uses `__('Name (:locale)', ...)` and `__('Slug (:locale)', ...)` instead of a name glued to the locale (same English text).
+
+## 0.2.3
+
+- `DistrictSeeder` seeds a small Riyadh (5) and Jeddah (4) sample; the Cairo and Giza districts are gone. Safe to run twice.
+
+## 0.2.2
+
+- Extends the renamed shell bases (`BaseCRUDController`, `BaseResource`; they were `AdminBaseController` and `AdminResource`). Needs a shell from kit 2026-12-10 or later.
+
+## 0.2.1
+
+- Admin tests skip when the admin module is not installed.
+
+## 0.2.0
+
+- `addresses.district_id`, the Address relation and their tests moved to `links/addresses/`: they are copied in only when the addresses module is installed too (addresses is optional now). Same migration and table shape as before.
+
+## 0.1.0
+
+- New module, split from geo 0.1.0, where this level was called regions. Districts now belong to a city, not to a governorate.

@@ -1,0 +1,20 @@
+{
+    "mcpServers": {
+        "dbhub": {
+            "command": "npx",
+            "args": [
+                "-y",
+                "@bytebase/dbhub@latest",
+                "--transport",
+                "stdio",
+                "--config",
+                "${CLAUDE_PROJECT_DIR:-.}/.mcp/dbhub.toml"
+            ],
+            "env": {
+                "LOCAL_DB_USER": "${LOCAL_DB_USER:-}",
+                "LOCAL_DB_PASSWORD": "${LOCAL_DB_PASSWORD:-}",
+                "LOCAL_DB_NAME": "${LOCAL_DB_NAME:-}"
+            }
+        }
+    }
+}

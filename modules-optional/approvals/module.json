@@ -1,0 +1,29 @@
+{
+    "name": "approvals",
+    "title": { "en": "Admin approvals", "ar": "موافقات الإدارة" },
+    "version": "0.3.0",
+    "group": "Marketplace",
+    "description": "One-step approval of proposed changes to any record (a provider profile, a product, a price): the change waits in approval_requests with its proposed values; approve writes them to the live record, reject leaves it unchanged with a reason. Admin API (list, show against the live values, approve, reject with a reason) and an inbox notification to the staff who hold the permission.",
+    "summary": "Changes such as a provider's profile or a price wait for an admin to approve or reject.",
+    "status": "ready",
+    "covers": {
+        "en": ["admin approval", "approve changes", "review before publish", "reject with a reason", "admin approvals inbox"],
+        "ar": ["موافقة الإدارة", "اعتماد التعديلات", "مراجعة قبل النشر", "الرفض مع السبب", "صندوق الموافقات للإدارة"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "notify-super-admins", "label": "Notify super admins too", "question": "Should super admins also get the approvals inbox notification, or only the staff who hold the approvals permission?", "choices": ["off", "on"], "choiceLabels": { "off": "Off", "on": "On" }, "default": "off", "env": "APPROVALS_NOTIFY_SUPER_ADMINS", "structural": false, "reversible": true }
+    ],
+    "integrations": ["admin: the admin API routes load only when the admin module defines the admin group", "identity and notifications: the inbox notification (without them the pending list is the inbox)"],
+    "depends": [],
+    "env": [
+        { "key": "APPROVALS_NOTIFY_SUPER_ADMINS", "default": "off", "description": "on | off: also notify super admins when a request is submitted" }
+    ],
+    "routes": [
+        "GET  /api/v1/admin/approvals                      admin.approvals.index (rbac.auto; status, type, submitted_by_id filters)",
+        "GET  /api/v1/admin/approvals/{approval}           admin.approvals.show (proposed against live values)",
+        "POST /api/v1/admin/approvals/{approval}/approve   admin.approvals.approve",
+        "POST /api/v1/admin/approvals/{approval}/reject     admin.approvals.reject (reason required)"
+    ],
+    "commands": []
+}

@@ -1,0 +1,30 @@
+{
+    "name": "mcp-postman",
+    "title": { "en": "Postman", "ar": "Postman" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Postman: the agent reads the team's workspaces and collections.",
+    "description": "Postman's remote MCP server in its minimal tool set. The agent reads workspaces, collections and environments. The developer signs in with a Postman account in the browser; no key is stored.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-postman"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to Postman in the browser (OAuth) from /mcp in Claude Code."
+    }
+}

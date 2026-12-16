@@ -1,0 +1,25 @@
+{
+    "name": "static-pages",
+    "title": { "en": "Pages and FAQ", "ar": "الصفحات والأسئلة الشائعة" },
+    "version": "0.2.0",
+    "group": "Pages and content",
+    "description": "Static pages (typed, translated, with image) and FAQs: admin CRUD and cached public read endpoints.",
+    "summary": "Admins publish pages like About us and Terms, plus frequently asked questions.",
+    "status": "ready",
+    "covers": {
+        "en": ["about us", "terms and conditions", "privacy policy", "frequently asked questions"],
+        "ar": ["من نحن", "الشروط والأحكام", "سياسة الخصوصية", "الأسئلة الشائعة"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": [],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/faqs                        client.content.faqs",
+        "GET  /api/v1/client/pages/{type}                client.content.page",
+        "CRUD /api/v1/admin/faqs                         admin.faqs.* (rbac.auto)",
+        "CRUD /api/v1/admin/pages                        admin.pages.* (rbac.auto)"
+    ],
+    "commands": []
+}

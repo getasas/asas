@@ -1,0 +1,15 @@
+{
+    "A change is waiting for approval": "يوجد تعديل بانتظار الموافقة",
+    "A change to this record is already waiting for approval.": "يوجد تعديل على هذا السجل بانتظار الموافقة بالفعل.",
+    "Items per page": "عدد العناصر في الصفحة",
+    "Reason": "السبب",
+    "Record type": "نوع السجل",
+    "Rejected field": "الحقل المرفوض",
+    "Rejected fields": "الحقول المرفوضة",
+    "Request approved.": "تمت الموافقة على الطلب بنجاح.",
+    "Request rejected.": "تم رفض الطلب.",
+    "Status": "الحالة",
+    "Submitted by": "مقدم الطلب",
+    "The record changed after this request was made.": "تم تعديل السجل بعد تقديم طلب الموافقة هذا.",
+    "This request was already decided.": "تم البت في هذا الطلب مسبقًا."
+}

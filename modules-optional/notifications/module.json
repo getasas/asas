@@ -1,0 +1,33 @@
+{
+    "name": "notifications",
+    "title": { "en": "Notifications", "ar": "الإشعارات" },
+    "version": "0.4.0",
+    "group": "Admin and system",
+    "type": "copy-in",
+    "description": "In-app notifications: inbox for every logged-in user (list, show, delete, mark all read, clear all), client inbox with mark read and preferences, admin send to users, and the UserRegistered listener that tells the admins. Database channel, plus push through Firebase (FCM) as an install option.",
+    "summary": "Users get messages in an in-app inbox, and on their phones if push is chosen.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["in-app notifications inbox", "mark notifications as read", "admin sends a notification to users", "notify admins when a user registers", "notification preferences", "push notifications to the user phones"],
+        "ar": ["صندوق الإشعارات داخل التطبيق", "تحديد الإشعارات كمقروءة", "إرسال إشعار من الإدارة للمستخدمين", "تنبيه الإدارة عند تسجيل مستخدم جديد", "تفضيلات الإشعارات", "إشعارات push على هواتف المستخدمين"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "push", "label": "Push notifications", "question": "Send push notifications to the users devices through Firebase (FCM)? It needs the devices module and a Firebase service account.", "choices": ["none", "fcm"], "choiceLabels": { "none": "No push", "fcm": "Firebase (FCM)" }, "default": "none", "env": "NOTIFICATIONS_PUSH", "structural": false, "reversible": true }
+    ],
+    "integrations": ["Firebase project with a service-account JSON file (FCM HTTP v1) before push reaches real phones; verified with fakes only until the first live run: php artisan push:check"],
+    "depends": ["identity"],
+    "env": [
+        { "key": "NOTIFICATIONS_PUSH", "default": "none", "description": "none | fcm: push delivery to the devices of the user (needs the devices module)" },
+        { "key": "FCM_CREDENTIALS_PATH", "default": "", "description": "Path to the Firebase service-account JSON file, kept outside git (only with NOTIFICATIONS_PUSH=fcm)" },
+        { "key": "FCM_PROJECT_ID", "default": "", "description": "Overrides the project_id inside the service-account file" },
+        { "key": "FCM_TIMEOUT", "default": "10", "description": "Seconds to wait for Google and FCM" }
+    ],
+    "routes": [
+        "GET|DELETE /api/v1/notifications, /{id}, POST /mark-all-read, DELETE /clear-all   shared.notifications.* (any logged-in user)",
+        "GET /api/v1/client/notifications, POST /read, PUT /preferences                    client.notifications.*",
+        "GET /api/v1/admin/notifications, POST /send                                       admin.notifications.* (only with admin)"
+    ],
+    "commands": ["push:check"]
+}

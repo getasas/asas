@@ -1,0 +1,36 @@
+{
+    "name": "categories",
+    "title": { "en": "Categories and lists", "ar": "التصنيفات والقوائم" },
+    "version": "0.3.0",
+    "group": "Pages and content",
+    "type": "copy-in",
+    "description": "Translated items with a parent, and several lists in one table told apart by a kind (product categories beside a list of specialties, cities to pick from, and so on). Each item has an order the admin changes, an active state and an image; the app reads a list from one public endpoint (active items of a kind, in order). An item with sub-items, or one that code registered as used (a module's link or the project's own provider, through CategoryUsage), is not deleted: it is turned off. Starts empty.",
+    "summary": "Admins keep categories and pick-lists in Arabic and English; the app reads each list.",
+    "status": "ready",
+    "covers": {
+        "en": ["categories", "sections of products or services", "sub-categories", "lookup lists", "pick-lists", "specialties", "ordered options for a form", "admin-managed dropdown values"],
+        "ar": ["التصنيفات", "الأقسام", "الأقسام الفرعية", "قوائم الاختيار", "التخصصات", "خيارات مرتبة للنموذج", "قيم القوائم المنسدلة التي يديرها المشرف"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "kinds", "label": "Lists it holds", "question": "Which lists does the app need besides the general one? Write their names separated by commas (lowercase letters, digits and dashes), for example specialty,city-area. general is always there.", "type": "text", "pattern": "^[a-z][a-z0-9\\-]{1,39}(,[a-z][a-z0-9\\-]{1,39})*$", "choices": ["general", "general,specialty"], "choiceLabels": { "general": "One list", "general,specialty": "General and specialties" }, "default": "general", "env": "CATEGORIES_KINDS", "structural": false, "reversible": true },
+        { "key": "delete-unregistered", "label": "Delete when unused", "question": "When no code said it uses the items of a list, may an admin delete an item? allow deletes it (an item used by code that did not register can then be deleted too); refuse blocks every delete of a list nobody registered for, so each module or provider of the project must say what it uses.", "choices": ["allow", "refuse"], "choiceLabels": { "allow": "Allow delete", "refuse": "Refuse delete" }, "default": "allow", "env": "CATEGORIES_DELETE_UNREGISTERED", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings: the category of a service (booking_services.category_id) counts as a use of an item of the general list, so that item is not deleted (link categories+bookings)",
+        "demo-data: four service categories for the demo providers (link, in demo-data)",
+        "admin: the admin routes load only when the admin module defines its route group"
+    ],
+    "depends": [],
+    "env": [
+        { "key": "CATEGORIES_KINDS", "default": "general", "description": "Comma separated lists the categories module holds, e.g. general,specialty (general is always one)" },
+        { "key": "CATEGORIES_DELETE_UNREGISTERED", "default": "allow", "description": "allow | refuse: delete an item when no code registered that it uses the items of its list" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/categories?kind=&parent_id=&ids[]=   client.categories.index (public, no sign-in; active items of a list in order; ids also brings those items when turned off)",
+        "CRUD /api/v1/admin/categories                   admin.categories.* (admin route group; filters[kind]=)",
+        "GET  /api/v1/admin/categories/kinds             admin.categories.kinds (the lists and how many items each holds)",
+        "PUT  /api/v1/admin/categories/reorder           admin.categories.reorder (body ids: sibling items in the new order)"
+    ],
+    "commands": []
+}

@@ -1,0 +1,19 @@
+{
+    "name": "kit/static-pages",
+    "description": "Static pages (about, privacy, terms...) and FAQs: translated, admin CRUD, public read endpoints.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\StaticPages\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\StaticPages\\StaticPagesServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

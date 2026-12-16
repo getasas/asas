@@ -1,0 +1,25 @@
+{
+    "name": "wallet",
+    "title": { "en": "Wallet", "ar": "المحفظة" },
+    "version": "0.3.1",
+    "group": "Money",
+    "legal": true,
+    "description": "In-app credit on the ledger (non-cash: spent in the app, never withdrawn): one customer_credit account per owner, idempotent credit and debit, overdraft refused, admin adjust, verifier. Off in presets: a cash balance can need a SAMA licence.",
+    "summary": "Customers keep in-app credit they can spend in the app but never withdraw.",
+    "status": "ready",
+    "covers": {
+        "en": ["in-app credit", "wallet balance", "pay with credit", "admin adds or deducts credit", "refund as credit"],
+        "ar": ["الرصيد داخل التطبيق", "رصيد المحفظة", "الدفع بالرصيد", "إضافة أو خصم رصيد من الإدارة", "الاسترجاع كرصيد"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["identity", "ledger"],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/wallet                      client.wallet.balance",
+        "GET  /api/v1/client/wallet/transactions         client.wallet.transactions",
+        "POST /api/v1/admin/users/{user}/wallet/adjust   admin.wallet.adjust (rbac.auto, Idempotency-Key required)"
+    ],
+    "commands": ["wallet:verify-ledger"]
+}

@@ -1,0 +1,19 @@
+{
+    "name": "kit/geo-region",
+    "description": "Geo level: regions of a country (Riyadh Region, Makkah Region).",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\GeoRegion\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\GeoRegion\\GeoRegionServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

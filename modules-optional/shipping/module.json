@@ -1,0 +1,22 @@
+{
+    "name": "shipping",
+    "title": { "en": "Delivery zones", "ar": "مناطق التوصيل" },
+    "version": "0.3.0",
+    "group": "Places and delivery",
+    "description": "Shipping zones (name, cost, delivery ETA) of a country, each delivering to a set of cities: admin CRUD and seeder. Adds cities.shipping_zone_id.",
+    "summary": "Admins set delivery zones with a cost and delivery time, each covering chosen cities.",
+    "status": "ready",
+    "covers": {
+        "en": ["shipping zones", "delivery fee by city", "estimated delivery time"],
+        "ar": ["مناطق الشحن", "رسوم التوصيل حسب المدينة", "مدة التوصيل المتوقعة"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["geo-city"],
+    "env": [],
+    "routes": [
+        "CRUD /api/v1/admin/shipping-zones               admin.shipping-zones.* (rbac.auto)"
+    ],
+    "commands": []
+}

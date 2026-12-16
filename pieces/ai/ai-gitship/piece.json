@@ -1,0 +1,33 @@
+{
+    "name": "ai-gitship",
+    "title": { "en": "Ship command (PowerShell)", "ar": "أمر التسليم (PowerShell)" },
+    "kind": "ai",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "The agent ends a task with the ready-to-run ship command.",
+    "description": "Tells the agent how delivery works with the gitship tool: it ends a finished task with the ship command for the user and never runs it itself.",
+    "depends": [
+        "ai-git",
+        "gitship"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/ship-message.md"
+    ],
+    "provides": {
+        "rules": [
+            "ship-message"
+        ],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

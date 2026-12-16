@@ -1,0 +1,37 @@
+{
+    "name": "consent",
+    "title": { "en": "Terms and consent", "ar": "الموافقة على الشروط" },
+    "version": "0.2.0",
+    "group": "Accounts and sign-in",
+    "description": "Privacy policy and terms versions users must accept: admin drafts and publishes immutable Arabic and English versions, a publish can ask users to accept again, every acceptance is kept as evidence (version, language, time, IP, user agent) while the account exists and for some years after it is deleted, signed-in client routes answer 403 until accepted, and sign-up can require acceptance. Its own endpoints serve the text; no withdrawal, no optional consents.",
+    "summary": "Users accept the privacy policy and terms; new versions can require it again.",
+    "status": "ready",
+    "covers": {
+        "en": ["accept terms and conditions", "privacy policy consent", "agree to the terms at sign-up", "new terms must be accepted again", "record of who accepted", "policy versions", "PDPL consent record"],
+        "ar": ["الموافقة على الشروط والأحكام", "الموافقة على سياسة الخصوصية", "الإقرار بالشروط عند التسجيل", "إعادة الموافقة عند تحديث الشروط", "سجل الموافقات", "إصدارات السياسة", "نظام حماية البيانات الشخصية"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "guard", "label": "What is blocked", "question": "Until a user accepts, which signed-in routes are blocked: the client app's routes (client), the client and provider routes (client-provider), or none, so the project puts the consent middleware on routes itself (off)?", "choices": ["client", "client-provider", "off"], "choiceLabels": { "client": "Client app routes", "client-provider": "Client and provider", "off": "Nothing automatic" }, "default": "client", "env": "CONSENT_GUARD", "structural": false, "reversible": true },
+        { "key": "signup", "label": "Accept at sign-up", "question": "Must a new user accept the current privacy policy and terms to register (required), or only after signing in (off)? Nothing is asked until something is published.", "choices": ["required", "off"], "choiceLabels": { "required": "Required to register", "off": "After signing in" }, "default": "required", "env": "CONSENT_SIGNUP", "structural": false, "reversible": true, "legal": true },
+        { "key": "on-delete", "label": "When an account is deleted", "question": "When a user deletes their account, are the IP address and user agent removed from their acceptance records (clear), or kept with them (keep)? The version, time and user number are kept as long as the records are.", "choices": ["clear", "keep"], "choiceLabels": { "clear": "Remove IP and device", "keep": "Keep everything" }, "default": "clear", "env": "CONSENT_ON_DELETE", "structural": false, "reversible": false, "legal": true },
+        { "key": "retention-years", "label": "Keeping records after deletion", "question": "For how many years after an account is deleted are its acceptance records kept? An existing account's records are always kept. Choosing fewer years later removes the older records on the next daily run.", "choices": ["1", "2", "5", "10", "forever"], "choiceLabels": { "1": "1 year", "2": "2 years", "5": "5 years", "10": "10 years", "forever": "Never removed" }, "default": "5", "env": "CONSENT_RETENTION_YEARS", "structural": false, "reversible": false, "legal": true }
+    ],
+    "integrations": [],
+    "depends": ["identity"],
+    "env": [
+        { "key": "CONSENT_GUARD", "default": "client", "description": "client | client-provider | off: which signed-in routes are blocked until accepted" },
+        { "key": "CONSENT_SIGNUP", "default": "required", "description": "required | off: acceptance needed to register" },
+        { "key": "CONSENT_ON_DELETE", "default": "clear", "description": "clear | keep: IP and user agent of a deleted account's acceptances" },
+        { "key": "CONSENT_RETENTION_YEARS", "default": "5", "description": "1 | 2 | 5 | 10 | forever: years a deleted account's acceptances are kept" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/consent/documents                 client.consent.documents (public: the published text of each kind)",
+        "GET  /api/v1/client/consent                           client.consent.show (the current versions and whether the user accepted them)",
+        "POST /api/v1/client/consent/accept                    client.consent.accept",
+        "GET|POST /api/v1/admin/consent-documents, GET|PUT|DELETE /{document}   admin.consent-documents.* (rbac.auto)",
+        "POST /api/v1/admin/consent-documents/{document}/publish                admin.consent-documents.publish",
+        "GET  /api/v1/admin/consent-acceptances                                 admin.consent-acceptances.index"
+    ],
+    "commands": ["consent:prune"]
+}

@@ -1,0 +1,25 @@
+{
+    "name": "settings",
+    "title": { "en": "App settings", "ar": "إعدادات التطبيق" },
+    "version": "0.2.0",
+    "group": "Admin and system",
+    "description": "App settings stored in app_configs (grouped key-value pairs: ui, limits, urls, contact, social), admin listing and bulk update, delivered to clients by the bootstrap endpoint; plus client preferences (locale, allow notifications).",
+    "summary": "Admins change app settings like contact details and links; users pick their language.",
+    "status": "ready",
+    "covers": {
+        "en": ["admin controls app settings", "contact details and social links managed by the admin", "user picks the app language", "user turns notifications on or off"],
+        "ar": ["التحكم في إعدادات التطبيق من لوحة التحكم", "بيانات التواصل وروابط التواصل الاجتماعي من لوحة التحكم", "اختيار لغة التطبيق", "تفعيل أو إيقاف الإشعارات"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": [],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/admin/settings                      admin.settings.index (rbac.auto)",
+        "PUT  /api/v1/admin/settings                      admin.settings.update (rbac.auto)",
+        "GET  /api/v1/client/settings                     client.settings.view",
+        "PUT  /api/v1/client/settings                     client.settings.update"
+    ],
+    "commands": []
+}

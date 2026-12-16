@@ -1,0 +1,19 @@
+{
+    "name": "kit/approvals",
+    "description": "One-step approval of proposed changes: an Approvable contract and a requests table; apply changes the live record, reject leaves it unchanged.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Approvals\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Approvals\\ApprovalsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

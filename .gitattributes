@@ -1,0 +1,5 @@
+# The engine's committed vendor/ must stay byte-for-byte what composer installed, on every OS.
+engine/vendor/** -text
+engine/bin/kit text eol=lf
+engine/bin/kit.bat text eol=crlf
+bin/asas text eol=lf

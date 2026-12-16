@@ -1,0 +1,13 @@
+{
+  "kitVersion": "{{KIT_VERSION}}",
+  "kitCommit": "{{KIT_COMMIT}}",
+  "createdAt": "{{DATE}}",
+  "project": "{{PROJECT}}",
+  "client": "{{CLIENT}}",
+  "options": {
+    "mem0": false,
+    "worktrees": false,
+    "queueWorker": "none",
+    "postmanMcp": false
+  }
+}

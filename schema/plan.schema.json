@@ -1,0 +1,119 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://starter-kit.invalid/schema/plan.schema.json",
+    "title": "Asas plan file (kitPlan 1)",
+    "description": "Shape of docs/PLAN-FILE.md for editors and the kit's faces. It checks the shape only. The engine's own check (asas plan:check) is the authority: it also checks modules, options, dependencies, conflicts and acknowledgements against the catalog.",
+    "type": "object",
+    "required": ["kitPlan", "project", "client", "preset", "modules", "without", "options", "assumptions", "unmet"],
+    "properties": {
+        "kitPlan": {
+            "const": 1,
+            "description": "Format version. The engine refuses any other value (E_PLAN_VERSION)."
+        },
+        "project": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "Project folder name: lowercase letters, digits and dashes."
+        },
+        "client": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "Client name, put in the docs."
+        },
+        "source": {
+            "enum": ["brd", "questions", "manual"],
+            "description": "Where the plan came from. Missing gives the warning W_NO_SOURCE."
+        },
+        "brdFile": {
+            "type": "string",
+            "description": "The BRD file name, when source is brd. For humans only."
+        },
+        "brdText": {
+            "type": "string",
+            "description": "Path (relative to the plan) of the BRD text made by tools/brd-to-text.ps1; quotes are checked against it by tools/check-quotes.ps1."
+        },
+        "quoteCheck": {
+            "type": "object",
+            "description": "Written by tools/check-quotes.ps1 when every quote is found. A brd plan without it gives the warning W_QUOTES_UNCHECKED.",
+            "properties": {
+                "text": { "type": "string" },
+                "textSha256": { "type": "string" },
+                "extractor": { "type": "string" },
+                "checked": { "type": "integer" },
+                "found": { "type": "integer" },
+                "unverified": { "type": "integer" },
+                "date": { "type": "string" }
+            }
+        },
+        "country": {
+            "type": "string",
+            "description": "Lowercase ISO country code. Only the codes with data in the kit are accepted (sa today); default sa."
+        },
+        "preset": {
+            "type": "string",
+            "pattern": "\\S",
+            "description": "A file name (without .json) in profiles/: standard or bare."
+        },
+        "modules": {
+            "type": "array",
+            "description": "Modules added to the preset. Modules they need are added automatically.",
+            "items": { "$ref": "#/$defs/reasoned" }
+        },
+        "without": {
+            "type": "array",
+            "description": "Preset modules left out. Refused if a chosen module needs one.",
+            "items": { "$ref": "#/$defs/reasoned" }
+        },
+        "options": {
+            "type": "object",
+            "description": "Install options by id module.key. Options not listed keep their default.",
+            "propertyNames": { "pattern": "^[^.]+\\.[^.]+$" },
+            "additionalProperties": {
+                "type": "object",
+                "required": ["value", "reason"],
+                "properties": {
+                    "value": { "type": "string", "description": "One of the option's choices." },
+                    "reason": { "type": "string", "pattern": "\\S" }
+                }
+            }
+        },
+        "acknowledged": {
+            "type": "array",
+            "description": "Keys the client confirmed because they carry legal or licensing weight: a module name or an option id.",
+            "items": { "type": "string", "pattern": "\\S" }
+        },
+        "assumptions": {
+            "type": "array",
+            "description": "Every guess made where the BRD was silent.",
+            "items": { "type": "string" }
+        },
+        "unmet": {
+            "type": "array",
+            "description": "Needs no ready module covers: the custom-work list.",
+            "items": {
+                "type": "object",
+                "required": ["need", "quote"],
+                "properties": {
+                    "need": { "type": "string", "pattern": "\\S" },
+                    "quote": { "type": "string", "pattern": "\\S" },
+                    "planned": {
+                        "type": ["string", "null"],
+                        "description": "null, or the name of a module with status planned in the catalog."
+                    },
+                    "unverified": { "type": "string", "description": "Why the quote cannot be matched in the BRD text; the quote check skips the entry and lists it." }
+                }
+            }
+        }
+    },
+    "$defs": {
+        "reasoned": {
+            "type": "object",
+            "required": ["name", "reason"],
+            "properties": {
+                "name": { "type": "string", "pattern": "\\S" },
+                "reason": { "type": "string", "pattern": "\\S", "description": "Quote the BRD or the person who decided." },
+                "unverified": { "type": "string", "description": "Why the quote cannot be matched in the BRD text; the quote check skips the entry and lists it." }
+            }
+        }
+    }
+}

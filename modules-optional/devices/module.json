@@ -1,0 +1,24 @@
+{
+    "name": "devices",
+    "title": { "en": "User devices", "ar": "أجهزة المستخدمين" },
+    "version": "0.2.0",
+    "group": "Accounts and sign-in",
+    "description": "Push-token devices per user: register a device, remove it on logout. Adds the devices relation to User through the UserRelations registry.",
+    "summary": "Remembers each user's phones so the app can send them push notifications.",
+    "status": "ready",
+    "covers": {
+        "en": ["store each user's device for push notifications", "register a device token", "remove the device on logout"],
+        "ar": ["حفظ جهاز المستخدم لإرسال الإشعارات", "تسجيل رمز الجهاز", "حذف الجهاز عند تسجيل الخروج"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": ["Firebase project (FCM). The tokens are sent to by the notifications module when its push option is fcm"],
+    "depends": ["identity"],
+    "env": [
+    { "key": "DEVICES_PRUNE_AFTER_DAYS", "default": "90", "description": "Days without a device refresh before php artisan devices:prune deletes it" }
+  ],
+    "routes": [
+        "POST /api/v1/client/notifications/device        client.notifications.device"
+    ],
+    "commands": ["devices:prune"]
+}

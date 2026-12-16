@@ -1,0 +1,34 @@
+{
+    "name": "ai-project-ops",
+    "title": { "en": "Setup checklist and daily report", "ar": "قائمة الإعداد والتقرير اليومي" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "First-hour setup checklist and the daily report.",
+    "description": "The new-project-setup skill (what is left to do right after the kit creates the project) and the daily-report skill (a copy-ready status email from the day's git activity).",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/skills/new-project-setup/**",
+        ".claude/skills/daily-report/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [
+            "new-project-setup",
+            "daily-report"
+        ],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

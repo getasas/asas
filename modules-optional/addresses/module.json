@@ -1,0 +1,24 @@
+{
+    "name": "addresses",
+    "title": { "en": "Saved addresses", "ar": "العناوين المحفوظة" },
+    "version": "0.2.0",
+    "group": "Places and delivery",
+    "type": "copy-in",
+    "description": "Client addresses (name, address, lat/lng, notes, one default): CRUD for the logged-in client, $user->addresses, removed with the account. Each installed geo level adds its <level>_id column through its link.",
+    "summary": "Customers save their addresses with a map location and pick a default one.",
+    "status": "ready",
+    "covers": {
+        "en": ["users save delivery addresses", "pick a location on the map", "several addresses per user", "default address"],
+        "ar": ["حفظ عناوين التوصيل", "تحديد الموقع على الخريطة", "عدة عناوين للمستخدم", "العنوان الافتراضي"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["identity"],
+    "env": [],
+    "routes": [
+        "CRUD /api/v1/client/addresses                   client.addresses.* (client route group)",
+        "POST /api/v1/client/addresses/{id}/default      client.addresses.default"
+    ],
+    "commands": []
+}

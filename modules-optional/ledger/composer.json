@@ -1,0 +1,19 @@
+{
+    "name": "kit/ledger",
+    "description": "Double-entry journal with one post() API, named rounding rules, per-line VAT, a verifier and a conformance test trait.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Ledger\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Ledger\\LedgerServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

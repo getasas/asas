@@ -1,0 +1,35 @@
+{
+    "name": "ai-api-handoff",
+    "title": { "en": "API handoff notes", "ar": "ملاحظات تسليم الواجهات" },
+    "kind": "ai",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "AI for Laravel",
+    "summary": "The agent keeps the Postman collection and the web and mobile handoff notes in step with the API.",
+    "description": "Rules for the Postman collection (generated from the real routes, hand fixes in an overlay) and for the handoff note written with every API change.",
+    "depends": [
+        "ai-laravel",
+        "docs-handoffs"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/postman-collection.md",
+        ".claude/rules/api-handoff.md"
+    ],
+    "provides": {
+        "rules": [
+            "postman-collection",
+            "api-handoff"
+        ],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

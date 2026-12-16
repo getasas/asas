@@ -1,0 +1,36 @@
+{
+    "name": "ai-git",
+    "title": { "en": "Git working rules", "ar": "قواعد العمل مع git" },
+    "kind": "ai",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "The agent commits each finished piece locally, works on branches and never pushes.",
+    "description": "Git rules for the agent: commit every finished piece locally, one branch per task, never push or touch a remote. Brings the matching allow and deny permissions.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".claude/rules/auto-commit.md",
+        ".claude/rules/no-agent-push.md",
+        ".claude/rules/work-branches.md"
+    ],
+    "provides": {
+        "rules": [
+            "auto-commit",
+            "no-agent-push",
+            "work-branches"
+        ],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

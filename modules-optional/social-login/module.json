@@ -1,0 +1,45 @@
+{
+    "name": "social-login",
+    "title": { "en": "Google and Apple sign-in", "ar": "الدخول بجوجل وآبل" },
+    "version": "0.1.0",
+    "group": "Accounts and sign-in",
+    "description": "Sign in with Google and Apple on mobile apps and the web: the app sends the provider's ID token with a nonce from this server, the server verifies it itself (signature against the provider's published keys, issuer, audience, expiry, nonce, verified email) and answers with identity's own sign-in payload. A signed-in user links and unlinks providers. Apple refresh tokens are revoked on account deletion and unlink when the Apple key is set. Limits: no web redirect or authorization-code sign-in, no Apple server-to-server notifications, no other providers, admin accounts never sign in this way.",
+    "summary": "People sign in to the app with their Google or Apple account.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["sign in with Google", "sign in with Apple", "social login", "continue with Google", "link a Google or Apple account"],
+        "ar": ["تسجيل الدخول بحساب جوجل", "تسجيل الدخول بحساب آبل", "الدخول عبر وسائل التواصل", "المتابعة باستخدام جوجل", "ربط حساب جوجل أو آبل"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "providers", "label": "Which sign-in buttons", "question": "Which accounts can people sign in with: Google, Apple, or both? (An iOS app that offers Google must usually offer Apple too.)", "choices": ["google", "apple", "both"], "choiceLabels": { "google": "Google", "apple": "Apple", "both": "Google and Apple" }, "default": "both", "env": "SOCIAL_LOGIN_PROVIDERS", "structural": false, "reversible": true },
+        { "key": "email-match", "label": "Email already has account", "question": "Someone signs in with Google or Apple and the email already has an account here. Refuse and ask them to sign in and link it (safer), or link it at once when both sides verified the email?", "choices": ["refuse", "link"], "choiceLabels": { "refuse": "Ask them to sign in", "link": "Link at once" }, "default": "refuse", "env": "SOCIAL_LOGIN_EMAIL_MATCH", "structural": false, "reversible": true },
+        { "key": "google-nonce", "label": "Google one-time code", "question": "Must a Google token carry the one-time code this server gave the app? Choose optional only if the app's Google library cannot set a nonce; each token then works once.", "choices": ["required", "optional"], "choiceLabels": { "required": "Required", "optional": "Optional" }, "default": "required", "env": "SOCIAL_LOGIN_GOOGLE_NONCE", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "Google Cloud: one OAuth client id per platform (GOOGLE_CLIENT_IDS)",
+        "Apple Developer: the app's bundle id and any Services ID (APPLE_CLIENT_IDS), and a Sign in with Apple key for token revocation (APPLE_TEAM_ID, APPLE_KEY_ID, APPLE_PRIVATE_KEY)",
+        "devices: a sign-in that sends a device token registers the device, as identity's sign-in does"
+    ],
+    "depends": ["identity"],
+    "env": [
+        { "key": "SOCIAL_LOGIN_PROVIDERS", "default": "both", "description": "google | apple | both" },
+        { "key": "SOCIAL_LOGIN_EMAIL_MATCH", "default": "refuse", "description": "refuse | link: a new provider account whose email already has a user" },
+        { "key": "SOCIAL_LOGIN_GOOGLE_NONCE", "default": "required", "description": "required | optional (Apple always needs a nonce)" },
+        { "key": "GOOGLE_CLIENT_IDS", "default": "", "description": "Google OAuth client ids, comma separated (iOS, Android, web). Empty: Google sign-in is off" },
+        { "key": "APPLE_CLIENT_IDS", "default": "", "description": "Apple bundle ids and Services IDs, comma separated. Empty: Apple sign-in is off" },
+        { "key": "APPLE_TEAM_ID", "default": "", "description": "Apple Developer team id (token revocation)" },
+        { "key": "APPLE_KEY_ID", "default": "", "description": "Id of the Sign in with Apple key (token revocation)" },
+        { "key": "APPLE_PRIVATE_KEY", "default": "", "description": "The .p8 key: its contents with \\n for new lines, or a file path (token revocation)" },
+        { "key": "SOCIAL_LOGIN_NONCE_TTL_SECONDS", "default": "600", "description": "Seconds a nonce from the server can be used" }
+    ],
+    "routes": [
+        "POST /api/v1/client/auth/social/nonce                      client.auth.social.nonce (public)",
+        "POST /api/v1/client/auth/social/{google|apple}             client.auth.social.sign-in (public)",
+        "GET  /api/v1/client/profile/social                         client.profile.social.index",
+        "POST /api/v1/client/profile/social/nonce                   client.profile.social.nonce",
+        "POST|DELETE /api/v1/client/profile/social/{google|apple}   client.profile.social.link, unlink"
+    ],
+    "commands": []
+}

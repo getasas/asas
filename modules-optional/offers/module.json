@@ -1,0 +1,35 @@
+{
+    "name": "offers",
+    "title": { "en": "Offers and discounts", "ar": "العروض والخصومات" },
+    "version": "0.2.0",
+    "group": "Marketplace",
+    "description": "Provider offers on bookable services: a percent or fixed discount for a period on chosen services, an optional limit of uses, a name and description in Arabic and English. A new offer, or a change to what the customer gets, waits for an admin in approvals (option). Bookings uses the best valid offer per service when a customer books: VAT per line on the discounted price, commission on the discounted net. Uses are counted under a lock and given back when a booking is cancelled or rejected. Needs bookings, providers and approvals.",
+    "summary": "Providers offer discounts on their services for a period, approved by an admin if wanted.",
+    "status": "ready",
+    "covers": {
+        "en": ["offers", "provider offers", "salon offers", "discount on services", "discounted price for a period", "limited offers", "admin approves offers", "promotions on services"],
+        "ar": ["العروض", "عروض الصالون", "عروض مقدم الخدمة", "خصم على الخدمات", "سعر مخفض لفترة", "عروض محدودة العدد", "موافقة الإدارة على العروض", "تخفيضات"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "approval", "label": "Admin approves offers", "question": "Does a provider's new offer (and a change to its discount, period, limit or services) wait for an admin to approve it (required), or is it live at once (off)?", "choices": ["required", "off"], "choiceLabels": { "required": "Admin must approve", "off": "Live at once" }, "default": "required", "env": "OFFERS_APPROVAL", "structural": false, "reversible": true },
+        { "key": "max-discount-percent", "label": "Largest discount percent", "question": "What is the most a single service can be reduced by an offer, in percent of its price before VAT (a free service is not allowed)?", "choices": ["50", "70", "90"], "default": "70", "env": "OFFERS_MAX_DISCOUNT_PERCENT", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings: binds the pricing seam (the ServicePricing contract) so a booking is priced with the best valid offer; VAT is per line on the discounted price and the commission (also a subscription plan's) is computed on the discounted net",
+        "approvals: the admin's approval of an offer (admin.offers.approve and reject, or the generic approvals endpoints)",
+        "providers: the owner and managers manage offers (ability offers.manage)"
+    ],
+    "depends": ["bookings", "providers", "approvals"],
+    "env": [
+        { "key": "OFFERS_APPROVAL", "default": "required", "description": "required | off" },
+        { "key": "OFFERS_MAX_DISCOUNT_PERCENT", "default": "70", "description": "50 | 70 | 90: the most a service line can be reduced, in percent" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/offers?provider_id=&service_id=                  client.offers.index (public, no login: live offers with each service's price and price with the offer)",
+        "GET|POST /api/v1/provider/{provider}/offers, GET|PUT|DELETE /{offer}   provider.offers.index, store, show, update, destroy (offers.manage)",
+        "GET  /api/v1/admin/offers, /{offer}                                  admin.offers.index, show (rbac.auto; status, provider_id filters)",
+        "POST /api/v1/admin/offers/{offer}/approve|reject|disable|enable      admin.offers.approve, reject (reason), disable, enable"
+    ],
+    "commands": []
+}

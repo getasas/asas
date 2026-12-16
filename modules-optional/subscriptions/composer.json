@@ -1,0 +1,19 @@
+{
+    "name": "kit/subscriptions",
+    "description": "Plans and subscriptions: plans with a price before VAT, period, trial and features; a subscriber (user or provider) with one status machine (trialing, active, past due, cancelled, expired); manual or automatic renewal; per-plan commission for bookings.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Subscriptions\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Subscriptions\\SubscriptionsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

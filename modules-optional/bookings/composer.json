@@ -1,0 +1,19 @@
+{
+    "name": "kit/bookings",
+    "description": "Bookings with time slots: a provider's bookable services, weekly hours and days off, computed slots, no double booking, statuses with one state machine, optional online payment (hold, capture on accept, void or refund), cancel policy, reminders.",
+    "version": "0.5.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Bookings\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Bookings\\BookingsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

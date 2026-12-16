@@ -1,0 +1,41 @@
+{
+    "name": "exports",
+    "title": { "en": "Excel and CSV exports", "ar": "تصدير إكسل و CSV" },
+    "version": "0.1.0",
+    "group": "Admin and system",
+    "description": "Admins download lists as Excel (XLSX) or CSV files: users, and bookings when installed, with the same filters as the admin list. A list registers itself in a small registry. The file is built by a queued job (needs a queue worker), kept private, downloaded through a short signed link and deleted after a few days. Arabic headings and a right-to-left sheet when the request is Arabic. Excel and CSV only: no PDF.",
+    "summary": "Admins download lists such as users or bookings as Excel or CSV files.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["export to Excel", "download a CSV file", "export the users list", "export bookings", "download reports as spreadsheets"],
+        "ar": ["تصدير إلى إكسل", "تحميل ملف CSV", "تصدير قائمة المستخدمين", "تصدير الحجوزات", "تحميل التقارير كجداول"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "keep-days", "label": "Days to keep files", "question": "After how many days is an exported file deleted? It holds personal data, so keep it short.", "choices": ["1", "7", "30"], "choiceLabels": { "1": "1 day", "7": "7 days", "30": "30 days" }, "default": "7", "env": "EXPORTS_KEEP_DAYS", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings (link): the bookings list can be exported, with the admin list's filters",
+        "notifications (link): the admin gets an inbox notification when an export is ready or has failed (without it the admin looks at the exports list)",
+        "audit: export requests and downloads are recorded when it is installed"
+    ],
+    "depends": ["identity", "admin"],
+    "env": [
+        { "key": "EXPORTS_KEEP_DAYS", "default": "7", "description": "1 | 7 | 30: days an exported file is kept" },
+        { "key": "EXPORTS_LINK_MINUTES", "default": "15", "description": "Minutes a download link works (1 to 60)" },
+        { "key": "EXPORTS_MAX_ROWS", "default": "10000", "description": "Largest export, in rows; a bigger one is refused when asked, never cut short" },
+        { "key": "EXPORTS_TIMEOUT", "default": "80", "description": "Seconds the export job may run; keep it below the queue's retry_after (DB_QUEUE_RETRY_AFTER, 90)" },
+        { "key": "EXPORTS_QUEUE", "default": "default", "description": "Queue name of the export job" },
+        { "key": "EXPORTS_DISK", "default": "local", "description": "Private filesystem disk of the files; with a worker on another server use a shared disk such as s3" },
+        { "key": "EXPORTS_TIMEZONE", "default": "Asia/Riyadh", "description": "Timezone of the dates written in the files" }
+    ],
+    "routes": [
+        "GET  /api/v1/admin/exports/lists                       admin.exports.lists (what this admin may export, with its filter names)",
+        "GET  /api/v1/admin/exports, /{export}                  admin.exports.index, show (own exports only)",
+        "POST /api/v1/admin/exports                             admin.exports.store (list, format xlsx|csv, filters)",
+        "POST /api/v1/admin/exports/{export}/link               admin.exports.link (a download link that expires)",
+        "GET  /api/v1/exports/{export}/download?signature=      exports.download (signed link, no login)"
+    ],
+    "commands": ["exports:prune"]
+}

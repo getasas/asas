@@ -1,0 +1,34 @@
+{
+    "name": "queue-supervisor",
+    "title": { "en": "Queue worker (supervisor)", "ar": "عامل الطوابير (supervisor)" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "Queue worker definitions for supervisor, with a guide.",
+    "description": "backend/supervisor/queue-worker.conf (supervisor programs for the queues) and .docs/QUEUE-WORKERS.md. Use it in place of queue-worker when the server runs supervisor, not pm2.",
+    "depends": [
+        "docs-core"
+    ],
+    "conflicts": [
+        "queue-worker"
+    ],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            "supervisor/queue-worker.conf",
+            "backend/supervisor/queue-worker.conf",
+            ".docs/QUEUE-WORKERS.md"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

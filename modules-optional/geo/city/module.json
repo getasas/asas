@@ -1,0 +1,23 @@
+{
+    "name": "geo-city",
+    "title": { "en": "Cities", "ar": "المدن" },
+    "version": "0.3.0",
+    "group": "Places and delivery",
+    "description": "Cities of a country (Riyadh, Jeddah, Dammam), translated: admin CRUD, public list by country, seeder. With addresses installed, its link adds addresses.city_id. With geo-region installed, its link adds cities.region_id.",
+    "summary": "Cities of a country (such as Riyadh or Jeddah) for users to choose from.",
+    "status": "ready",
+    "covers": {
+        "en": ["cities", "choose a city", "service available in specific cities"],
+        "ar": ["المدن", "اختيار المدينة", "الخدمة متاحة في مدن محددة"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["geo"],
+    "env": [],
+    "routes": [
+        "GET  /api/v1/client/cities?country_id=          client.geo.cities",
+        "CRUD /api/v1/admin/cities                       admin.cities.* (rbac.auto)"
+    ],
+    "commands": []
+}

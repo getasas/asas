@@ -1,0 +1,38 @@
+{
+    "name": "dashboard-stats",
+    "title": { "en": "Dashboard figures", "ar": "أرقام لوحة المعلومات" },
+    "version": "0.2.0",
+    "group": "Admin and system",
+    "description": "Statistics for dashboards: a registry of metrics (cards and series by day or month over a date range in the project timezone) that the installed modules contribute through links (identity: customers; providers: counts and a provider's own money; bookings: by status, today, upcoming; ledger: gross sales, refunds, commission, platform sales, VAT). Admin API and a provider API (a provider sees only its own numbers; staff see counts, never money). Money numbers come only from the ledger, are never cached and need their own permission. Charts, exports and analytics tracking are not in it.",
+    "summary": "Admins and providers see counts and sales figures for a chosen date range.",
+    "status": "ready",
+    "covers": {
+        "en": ["dashboard statistics", "admin statistics", "sales statistics", "provider dashboard", "provider earnings numbers", "bookings statistics", "KPIs and cards", "reports by day or month", "commission and VAT totals"],
+        "ar": ["إحصائيات لوحة التحكم", "إحصائيات الإدارة", "إحصائيات المبيعات", "لوحة مقدم الخدمة", "أرقام أرباح مقدم الخدمة", "إحصائيات الحجوزات", "مؤشرات الأداء", "تقارير يومية وشهرية", "إجمالي العمولة والضريبة"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "cache-ttl", "label": "Seconds before numbers refresh", "question": "For how many seconds are the non-money numbers cached (0 = not at all)? Money numbers are never cached.", "choices": ["0", "30", "60", "300"], "default": "60", "env": "STATS_CACHE_TTL", "structural": false, "reversible": true },
+        { "key": "max-days", "label": "Longest date range in days", "question": "What is the longest date range one request may ask for, in days?", "choices": ["31", "92", "366", "731"], "default": "366", "env": "STATS_MAX_DAYS", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "identity (link): customers total and new",
+        "providers (link): active, pending and new providers for the admin; a provider's earned, unsettled earnings, owed and net (needs the provider API routes, which load only with providers)",
+        "bookings (link): created, by status, today and upcoming, for the platform and for one provider",
+        "ledger (link): gross sales, refunds, commission, platform sales and VAT for the platform; read only, in the project currency",
+        "a module with no link here contributes nothing; add one by writing links/<module>/ (see README)"
+    ],
+    "depends": ["admin"],
+    "env": [
+        { "key": "STATS_CACHE_TTL", "default": "60", "description": "Seconds a non-money number is cached, 0 = off" },
+        { "key": "STATS_MAX_DAYS", "default": "366", "description": "Longest range of one request, in days" },
+        { "key": "STATS_TIMEZONE", "default": "Asia/Riyadh", "description": "Timezone of from, to and the day and month buckets; times are stored in UTC" }
+    ],
+    "routes": [
+        "GET /api/v1/admin/stats                                   admin.stats.index (rbac.auto; ?from=&to=&group=day|month&series=1) counts, breakdowns",
+        "GET /api/v1/admin/stats/money                             admin.stats.money (rbac.auto; its own permission) money numbers; empty without the ledger link",
+        "GET /api/v1/provider/{provider}/stats                     provider.stats.index (work.stats: every member) the provider's own counts; only with providers",
+        "GET /api/v1/provider/{provider}/stats/money               provider.stats.money (earnings.view: owner and manager) the provider's own money"
+    ],
+    "commands": []
+}

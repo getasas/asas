@@ -1,0 +1,19 @@
+{
+    "name": "kit/geo-district",
+    "description": "Geo level: districts of a city.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\GeoDistrict\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\GeoDistrict\\GeoDistrictServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

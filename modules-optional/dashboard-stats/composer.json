@@ -1,0 +1,19 @@
+{
+    "name": "kit/dashboard-stats",
+    "description": "Statistics for dashboards: a registry of metrics that installed modules contribute through links, an admin API and a provider API for cards and series over a date range. Money numbers come only from the ledger.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\DashboardStats\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\DashboardStats\\DashboardStatsServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

@@ -1,0 +1,20 @@
+{
+    "name": "ledger",
+    "title": { "en": "Money ledger", "ar": "دفتر الحسابات" },
+    "version": "0.2.0",
+    "group": "Money",
+    "description": "Money foundation: a double-entry journal of who earned, owes and was paid what (it holds no users' money; payments are split by the gateway), one post() API, named rounding rules, per-line VAT, a journal verifier and the conformance test every money module passes.",
+    "summary": "Keeps an exact record of who earned, owes and was paid what; it never holds money.",
+    "status": "ready",
+    "covers": {
+        "en": ["record earnings and commission", "provider earnings", "platform commission", "VAT per invoice line", "reconcile gateway settlements"],
+        "ar": ["تسجيل الأرباح والعمولات", "أرباح مقدم الخدمة", "عمولة المنصة", "ضريبة القيمة المضافة لكل بند", "مطابقة تسويات بوابة الدفع"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": [],
+    "env": [],
+    "routes": [],
+    "commands": ["ledger:verify"]
+}

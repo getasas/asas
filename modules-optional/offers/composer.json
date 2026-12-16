@@ -1,0 +1,19 @@
+{
+    "name": "kit/offers",
+    "description": "Provider offers on bookable services: a percent or fixed discount for a period, optional limit of uses, approved by the admin, applied by bookings when a customer books (the best valid offer per service). Uses counted under a lock.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Offers\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Offers\\OffersServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

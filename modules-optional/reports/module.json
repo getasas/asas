@@ -1,0 +1,43 @@
+{
+    "name": "reports",
+    "title": { "en": "Content reports and blocking", "ar": "بلاغات المحتوى وحظر المستخدمين" },
+    "version": "0.1.0",
+    "group": "Admin and system",
+    "description": "Moderation of user content, not statistics: a signed-in user reports any registered model (a review, a chat message, another user, a project's own model) with a reason from a list and an optional note; the same user reporting the same open item again makes no second report. An admin queue with filters, a detail with the reported content, and a decision (dismissed, or action taken, with a note) recorded with who and when; the module hides content only through the way the target's owner registered. User blocking, which app stores require beside reporting: block, unblock, list, and one small service other modules ask. Links with chat (reportable messages, a blocked pair cannot message) and reviews (reportable reviews) are optional. Needs identity; the admin screens need admin.",
+    "summary": "Users report content and block other users; admins review the reports.",
+    "status": "ready",
+    "covers": {
+        "en": ["report a user", "report content", "report a review", "report a chat message", "flag inappropriate content", "report abuse or spam", "moderation queue", "admin reviews user reports", "block a user", "unblock a user", "blocked users list", "user generated content moderation for app stores"],
+        "ar": ["الإبلاغ عن مستخدم", "الإبلاغ عن محتوى", "الإبلاغ عن تقييم", "الإبلاغ عن رسالة", "الإبلاغ عن محتوى غير لائق", "الإبلاغ عن إساءة أو محتوى مزعج", "قائمة البلاغات للمراجعة", "مراجعة المشرف لبلاغات المستخدمين", "حظر مستخدم", "إلغاء حظر مستخدم", "قائمة المستخدمين المحظورين", "مراقبة محتوى المستخدمين لمتاجر التطبيقات"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "auto-hide-after", "label": "Hide after reports", "question": "Is content hidden at once when this many different people report it (until an admin decides), or never automatically (off)? It works only for content whose owner registered a way to hide it.", "choices": ["off", "3", "5", "10"], "choiceLabels": { "off": "Never automatically", "3": "After 3 people", "5": "After 5 people", "10": "After 10 people" }, "default": "off", "env": "REPORTS_AUTO_HIDE_AFTER", "structural": false, "reversible": true },
+        { "key": "limit-per-day", "label": "Reports per user per day", "question": "How many new reports may one person send in 24 hours?", "choices": ["10", "20", "50"], "choiceLabels": { "10": "10 reports", "20": "20 reports", "50": "50 reports" }, "default": "20", "env": "REPORTS_LIMIT_PER_DAY", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "identity: the user is a reportable target (alias user); a person can be blocked",
+        "chat (link): chat messages can be reported and hidden through chat; a user who blocked another, or was blocked, cannot message them (a neutral refusal), and the blocked person is left out of the notification",
+        "reviews (link): published reviews can be reported and hidden through reviews",
+        "audit: an admin decision and a restore are written to the audit log",
+        "another model: implement Modules\\Reports\\Contracts\\ReportTarget (and optionally HidesContent and PresentsReportedContent) and register it with ReportTargets::register() in that module's provider or in a link; docs/MODULE-CONVENTIONS.md section 8",
+        "any module that must respect a block: ask Modules\\Reports\\Blocks::between($a, $b) after class_exists"
+    ],
+    "depends": ["identity"],
+    "env": [
+        { "key": "REPORTS_AUTO_HIDE_AFTER", "default": "off", "description": "off | 3 | 5 | 10: hide reported content once this many different people reported it" },
+        { "key": "REPORTS_LIMIT_PER_DAY", "default": "20", "description": "10 | 20 | 50: new reports one person may send in 24 hours" }
+    ],
+    "routes": [
+        "GET    /api/v1/client/reports/reasons                    client.reports.reasons (the reasons to pick from and the types that can be reported)",
+        "POST   /api/v1/client/reports                            client.reports.store (type, id, reason, note; the same open item again answers the first report; 404 for an unknown or hidden item)",
+        "GET    /api/v1/client/blocks                             client.blocks.index (the people this user blocked)",
+        "PUT    /api/v1/client/blocks/{user}                      client.blocks.store (again is fine)",
+        "DELETE /api/v1/client/blocks/{user}                      client.blocks.destroy (always succeeds)",
+        "GET    /api/v1/admin/reports                             admin.reports.index (filters status, reason, target_type, target_id, reporter_id, reported_user_id; rbac.auto)",
+        "GET    /api/v1/admin/reports/{report}                    admin.reports.show (with the reported content as it is now)",
+        "POST   /api/v1/admin/reports/{report}/decision           admin.reports.decide (dismissed or actioned, note, hide_content)",
+        "POST   /api/v1/admin/reports/{report}/restore-content    admin.reports.restore-content (bring back hidden content)"
+    ],
+    "commands": []
+}

@@ -1,0 +1,32 @@
+{
+    "name": "mcp-database",
+    "title": { "en": "Database access", "ar": "الوصول إلى قاعدة البيانات" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Read-only SQL on the local database for the agent (DBHub).",
+    "description": "DBHub, a local MCP server started with npx. The agent runs read-only SQL on the developer's local MySQL only: the host is fixed to 127.0.0.1 and the SQL tool is set read-only. The developer supplies the user, password and database name in three environment variables.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-database"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".mcp/dbhub.toml"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": ["node"],
+        "secrets": ["LOCAL_DB_USER", "LOCAL_DB_PASSWORD", "LOCAL_DB_NAME"],
+        "suppliedBy": {"LOCAL_DB_USER": "developer", "LOCAL_DB_PASSWORD": "developer", "LOCAL_DB_NAME": "developer"},
+        "signIn": "none"
+    }
+}

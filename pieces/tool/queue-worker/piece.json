@@ -1,0 +1,35 @@
+{
+    "name": "queue-worker",
+    "title": { "en": "Queue worker (pm2)", "ar": "عامل الطوابير (pm2)" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "Queue worker definitions for pm2, with a guide.",
+    "description": "backend/ecosystem.yml (pm2 apps for the queues) and .docs/QUEUE-WORKERS.md, which also shows a supervisor setup.",
+    "depends": [
+        "docs-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "backend/ecosystem.yml",
+        ".docs/QUEUE-WORKERS.md"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            "ecosystem.yml",
+            "backend/ecosystem.yml",
+            ".docs/QUEUE-WORKERS.md"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

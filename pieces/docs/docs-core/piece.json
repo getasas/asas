@@ -1,0 +1,39 @@
+{
+    "name": "docs-core",
+    "title": { "en": "Project memory docs", "ar": "وثائق ذاكرة المشروع" },
+    "kind": "docs",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "Docs",
+    "summary": "The project's committed memory: current status and decisions.",
+    "description": ".docs/README.md, .docs/current-status.md, .docs/decisions/, .docs/ARCHITECTURE.md (how the backend code is built) and the Postman collection, all committed. Local-only material goes in .docs/private/, which git ignores.",
+    "depends": [],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".docs/README.md",
+        ".docs/current-status.md",
+        ".docs/decisions/**",
+        ".docs/ARCHITECTURE.md",
+        ".docs/postman-collection.json"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".docs/current-status.md",
+            ".docs/decisions/",
+            ".docs/ARCHITECTURE.md",
+            ".docs/postman-collection.json",
+            ".docs/private/",
+            ".docs/"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

@@ -1,0 +1,30 @@
+{
+    "name": "mcp-gitlab",
+    "title": { "en": "GitLab", "ar": "GitLab" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "GitLab: the agent reads merge requests, issues and pipelines, read-only.",
+    "description": "GitLab's own MCP server with its read-only header. The agent reads projects, merge requests, work items and pipelines. The developer signs in with a GitLab account in the browser; no key is stored. A self-managed host is named in the environment variable GITLAB_HOST.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-gitlab"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to GitLab in the browser (OAuth) from /mcp in Claude Code."
+    }
+}

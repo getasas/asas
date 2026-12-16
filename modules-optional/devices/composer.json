@@ -1,0 +1,19 @@
+{
+    "name": "kit/devices",
+    "description": "User devices (push tokens): register endpoint and the devices relation on User.",
+    "version": "0.2.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Devices\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Devices\\DevicesServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

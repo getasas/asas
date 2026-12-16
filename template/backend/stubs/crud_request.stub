@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ namespace }};
+
+use App\Http\Requests\ApiMasterRequest;
+use App\Models\{{ modelName }};
+// use App\Rules\MediaExists; // Uncomment if model has media
+
+class {{ modelName }}Request extends ApiMasterRequest
+{
+    public function rules(): array
+    {
+        $model = getModel($this->route('{{ routeParam }}'), {{ modelName }}::class);
+        $rule  = $model ? 'sometimes' : 'required';
+
+        $rules = [
+            'is_active' => ['sometimes', 'boolean'],
+            // 'image' => ['nullable', 'string', new MediaExists(type: 'image', model: $model)],
+        ];
+
+        foreach (config('translatable.locales') as $locale) {
+            $rules["{$locale}.name"] = [$rule, 'string', 'max:255'];
+        }
+
+        return $rules;
+    }
+
+    public function attributes(): array
+    {
+        $attributes = [
+            'is_active' => __('Is Active'),
+        ];
+
+        foreach (config('translatable.locales') as $locale) {
+            $attributes["{$locale}.name"] = __('Name') . " ({$locale})";
+        }
+
+        return $attributes;
+    }
+}

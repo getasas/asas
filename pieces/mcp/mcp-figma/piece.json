@@ -1,0 +1,30 @@
+{
+    "name": "mcp-figma",
+    "title": { "en": "Figma", "ar": "Figma" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Figma: the agent reads the designs it is asked to build an API for.",
+    "description": "Figma's remote MCP server. The agent reads frames, components and variables of a design the user links, to write handoff notes and API shapes that match the screens. The developer signs in with a Figma account in the browser; no key is stored.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-figma"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to Figma in the browser from /mcp in Claude Code."
+    }
+}

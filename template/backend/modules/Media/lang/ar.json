@@ -1,0 +1,9 @@
+{
+    "Media deleted successfully": "تم حذف الملف بنجاح",
+    "Media list retrieved successfully": "تم جلب الملفات بنجاح",
+    "Media not found": "الملف غير موجود",
+    "Media uploaded successfully": "تم رفع الملف بنجاح",
+    "No orphaned media found": "لا توجد ملفات غير مرتبطة",
+    "Orphaned media cleared successfully": "تم حذف الملفات غير المرتبطة بنجاح",
+    "Storage quota exceeded.": "تم تجاوز مساحة التخزين المتاحة."
+}

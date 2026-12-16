@@ -1,0 +1,70 @@
+{
+    "info": {
+        "name": "Bookings",
+        "description": "Bookings module 0.1.0. Prices are in SAR, sent as a major-unit string (\"250.50\") by providers and returned as {minor, amount} (minor = halalas). Times are ISO 8601; send +03:00 (Riyadh). Variables: base_url, client_token, provider_token, admin_token, provider_id, service_id, booking_id.",
+        "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    },
+    "variable": [
+        { "key": "base_url", "value": "http://localhost:8000/api/v1" },
+        { "key": "client_token", "value": "" },
+        { "key": "provider_token", "value": "" },
+        { "key": "admin_token", "value": "" },
+        { "key": "provider_id", "value": "1" },
+        { "key": "service_id", "value": "1" },
+        { "key": "booking_id", "value": "1" }
+    ],
+    "item": [
+        {
+            "name": "Client",
+            "item": [
+                { "name": "Services of a provider", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }], "url": { "raw": "{{base_url}}/client/bookings/services?provider_id={{provider_id}}", "host": ["{{base_url}}"], "path": ["client", "bookings", "services"], "query": [{ "key": "provider_id", "value": "{{provider_id}}" }] } } },
+                { "name": "Free slots for a date", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }], "url": { "raw": "{{base_url}}/client/bookings/slots?provider_id={{provider_id}}&date=2026-12-15&service_ids[]={{service_id}}", "host": ["{{base_url}}"], "path": ["client", "bookings", "slots"], "query": [{ "key": "provider_id", "value": "{{provider_id}}" }, { "key": "date", "value": "2026-12-15" }, { "key": "service_ids[]", "value": "{{service_id}}" }] } } },
+                {
+                    "name": "Book (service 100.00 SAR + 15 VAT = 115.00)",
+                    "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "pm.test('envelope', () => pm.expect(r).to.have.property('data'));", "if (r.data && r.data.id) { pm.collectionVariables.set('booking_id', r.data.id); }"] } }],
+                    "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"provider_id\": {{provider_id}},\n    \"service_ids\": [{{service_id}}],\n    \"starts_at\": \"2026-12-15T10:00:00+03:00\",\n    \"notes\": \"First visit\"\n}" }, "url": { "raw": "{{base_url}}/client/bookings", "host": ["{{base_url}}"], "path": ["client", "bookings"] } }
+                },
+                { "name": "My bookings (upcoming)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }], "url": { "raw": "{{base_url}}/client/bookings?scope=upcoming", "host": ["{{base_url}}"], "path": ["client", "bookings"], "query": [{ "key": "scope", "value": "upcoming" }] } } },
+                { "name": "My bookings (past)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }], "url": { "raw": "{{base_url}}/client/bookings?scope=past", "host": ["{{base_url}}"], "path": ["client", "bookings"], "query": [{ "key": "scope", "value": "past" }] } } },
+                { "name": "Show a booking (online: also reads the payment)", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }], "url": { "raw": "{{base_url}}/client/bookings/{{booking_id}}", "host": ["{{base_url}}"], "path": ["client", "bookings", "{{booking_id}}"] } } },
+                { "name": "Cancel", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{client_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"reason\": \"I can no longer come\"\n}" }, "url": { "raw": "{{base_url}}/client/bookings/{{booking_id}}/cancel", "host": ["{{base_url}}"], "path": ["client", "bookings", "{{booking_id}}", "cancel"] } } }
+            ]
+        },
+        {
+            "name": "Provider (owner or manager)",
+            "item": [
+                { "name": "List services", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-services", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-services"] } } },
+                {
+                    "name": "Create a service (250.50 SAR)",
+                    "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.data && r.data.id) { pm.collectionVariables.set('service_id', r.data.id); }"] } }],
+                    "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"name_ar\": \"صبغة شعر\",\n    \"name_en\": \"Hair colour\",\n    \"duration_minutes\": 90,\n    \"price\": \"250.50\"\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-services", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-services"] } }
+                },
+                { "name": "Update a service", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"price\": \"275.00\",\n    \"is_active\": true\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-services/{{service_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-services", "{{service_id}}"] } } },
+                { "name": "Hide a service", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-services/{{service_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-services", "{{service_id}}"] } } },
+                { "name": "Show the schedule", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-schedule", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-schedule"] } } },
+                { "name": "Replace the schedule (Sunday 0 .. Saturday 6, a break at noon)", "request": { "method": "PUT", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"hours\": [\n        { \"weekday\": 0, \"opens\": \"09:00\", \"closes\": \"12:00\" },\n        { \"weekday\": 0, \"opens\": \"13:00\", \"closes\": \"18:00\" },\n        { \"weekday\": 1, \"opens\": \"09:00\", \"closes\": \"18:00\" }\n    ],\n    \"days_off\": [ { \"date\": \"2026-12-22\", \"reason\": \"Holiday\" } ],\n    \"capacity\": 2\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/booking-schedule", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "booking-schedule"] } } }
+            ]
+        },
+        {
+            "name": "Provider (day to day, staff allowed)",
+            "item": [
+                { "name": "List bookings", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings?status=requested", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings"], "query": [{ "key": "status", "value": "requested" }] } } },
+                { "name": "Show a booking", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}"] } } },
+                { "name": "Accept (online: captures the payment)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/accept", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "accept"] } } },
+                { "name": "Reject", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"reason\": \"Fully booked that day\"\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/reject", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "reject"] } } },
+                { "name": "Cancel (any time, reason required)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"reason\": \"Specialist is sick\"\n}" }, "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/cancel", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "cancel"] } } },
+                { "name": "Start", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/start", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "start"] } } },
+                { "name": "Complete", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/complete", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "complete"] } } },
+                { "name": "No-show (only after the start time)", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{provider_token}}" }], "url": { "raw": "{{base_url}}/provider/{{provider_id}}/bookings/{{booking_id}}/no-show", "host": ["{{base_url}}"], "path": ["provider", "{{provider_id}}", "bookings", "{{booking_id}}", "no-show"] } } }
+            ]
+        },
+        {
+            "name": "Admin",
+            "item": [
+                { "name": "List and filter", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/bookings?status=accepted&from=2026-12-01&to=2026-12-31", "host": ["{{base_url}}"], "path": ["admin", "bookings"], "query": [{ "key": "status", "value": "accepted" }, { "key": "from", "value": "2026-12-01" }, { "key": "to", "value": "2026-12-31" }] } } },
+                { "name": "Show", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }], "url": { "raw": "{{base_url}}/admin/bookings/{{booking_id}}", "host": ["{{base_url}}"], "path": ["admin", "bookings", "{{booking_id}}"] } } },
+                { "name": "Cancel with a reason", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{admin_token}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n    \"reason\": \"Provider closed by the platform\"\n}" }, "url": { "raw": "{{base_url}}/admin/bookings/{{booking_id}}/cancel", "host": ["{{base_url}}"], "path": ["admin", "bookings", "{{booking_id}}", "cancel"] } } }
+            ]
+        }
+    ]
+}

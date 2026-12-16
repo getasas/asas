@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(php artisan route:list *)",
+      "Bash(php artisan migrate:status *)",
+      "Bash(php artisan test *)",
+      "Bash(vendor/bin/pint *)",
+      "PowerShell(php artisan route:list *)",
+      "PowerShell(php artisan migrate:status *)",
+      "PowerShell(php artisan test *)",
+      "PowerShell(vendor/bin/pint *)"
+    ],
+    "ask": [
+      "Bash(php artisan migrate)",
+      "Bash(php artisan migrate *)",
+      "Bash(php artisan migrate:fresh*)",
+      "Bash(php artisan migrate:refresh*)",
+      "Bash(php artisan migrate:reset*)",
+      "Bash(php artisan migrate:rollback*)",
+      "Bash(php artisan db:seed*)",
+      "PowerShell(php artisan migrate)",
+      "PowerShell(php artisan migrate *)",
+      "PowerShell(php artisan migrate:fresh*)",
+      "PowerShell(php artisan migrate:refresh*)",
+      "PowerShell(php artisan migrate:reset*)",
+      "PowerShell(php artisan migrate:rollback*)",
+      "PowerShell(php artisan db:seed*)"
+    ],
+    "deny": [
+      "Bash(php artisan db:wipe*)",
+      "PowerShell(php artisan db:wipe*)"
+    ]
+  }
+}

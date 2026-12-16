@@ -1,0 +1,10 @@
+{
+    "Cities": "المدن",
+    "Country": "الدولة",
+    "Is Active": "حالة التفعيل",
+    "Max Delivery Days": "الحد الأقصى لأيام التوصيل",
+    "Min Delivery Days": "الحد الأدنى لأيام التوصيل",
+    "Name (:locale)": "الاسم (:locale)",
+    "Shipping Cost": "تكلفة الشحن",
+    "Slug (:locale)": "المعرّف النصي (:locale)"
+}

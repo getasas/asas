@@ -1,0 +1,22 @@
+# Local MySQL for tests and for checking what SQLite cannot prove
+# (row locks, foreign-key order, MySQL-only migrations).
+# Optional: a local MySQL from Herd or DBngin works without it (see phpunit.mysql.xml).
+#   docker compose up -d --wait        start (port 3307, tmpfs data: fast, wiped on stop)
+#   $env:DB_PORT=3307; $env:DB_PASSWORD='secret'; php vendor/bin/phpunit -c phpunit.mysql.xml
+#   docker compose down                stop
+services:
+  mysql:
+    image: mysql:8.4
+    ports:
+      - "3307:3306"
+    environment:
+      MYSQL_ROOT_PASSWORD: secret
+      MYSQL_DATABASE: app_test
+    tmpfs:
+      - /var/lib/mysql
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci --skip-log-bin
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-psecret"]
+      interval: 3s
+      timeout: 3s
+      retries: 30

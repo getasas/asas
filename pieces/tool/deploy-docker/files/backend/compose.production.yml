@@ -1,0 +1,49 @@
+# Production: the API, its queue worker and its scheduler, all from one image (Dockerfile).
+# Run every command from the folder that holds this file:
+#   docker compose -f compose.production.yml build
+#   docker compose -f compose.production.yml run --rm app php artisan migrate --force
+#   docker compose -f compose.production.yml up -d
+# The settings come from the .env file beside this file (on the server only, never in git).
+# The database is not here: DB_HOST in .env names a database server that is run and backed up elsewhere.
+# HTTPS is ended by a proxy in front of the app container; it is not part of this file.
+
+x-app: &app
+  image: ${APP_IMAGE:-api}:${APP_TAG:-latest}
+  restart: unless-stopped
+  env_file: .env
+  environment:
+    LOG_CHANNEL: stderr
+  volumes:
+    - storage:/var/www/html/storage/app
+
+services:
+  app:
+    <<: *app
+    build: .
+    ports:
+      - "${APP_PORT:-8080}:80"
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1/api/v1/health') === false ? 1 : 0);"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  queue:
+    <<: *app
+    user: www-data
+    command: php artisan queue:work --tries=5 --sleep=1 --max-time=3600
+    stop_grace_period: 60s
+    depends_on:
+      - app
+
+  scheduler:
+    <<: *app
+    user: www-data
+    command: php artisan schedule:work
+    depends_on:
+      - app
+
+volumes:
+  # Uploaded files. Back it up; it outlives the containers.
+  storage:

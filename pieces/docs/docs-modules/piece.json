@@ -1,0 +1,32 @@
+{
+    "name": "docs-modules",
+    "title": { "en": "Module docs", "ar": "وثائق الوحدات" },
+    "kind": "docs",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "Docs",
+    "summary": "One doc per backend module, copied from the module.",
+    "description": ".docs/modules/ with the template for a module doc. The kit copies each installed module's README there.",
+    "depends": [
+        "docs-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        ".docs/modules/**"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".docs/modules/"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

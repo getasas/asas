@@ -1,0 +1,69 @@
+{
+  "name": "support-tickets",
+  "title": { "en": "Support tickets", "ar": "تذاكر الدعم" },
+  "version": "0.1.0",
+  "group": "Pages and content",
+  "description": "A signed-in user asks the platform's support team for help and gets answers in a thread: category, priority, status, files and an optional related record. Staff work from a filtered inbox with assigning, replies and internal notes the user never sees. Sends notifications when notifications is installed. There is no realtime: the app reads the ticket again.",
+  "summary": "Users ask support for help and get answers in a thread; staff work from an inbox.",
+  "status": "ready",
+  "covers": {
+    "en": ["support tickets", "help desk", "customer support", "report a problem and follow the answer", "complaints with replies", "support inbox for staff"],
+    "ar": ["تذاكر الدعم", "الدعم الفني", "خدمة العملاء", "الإبلاغ عن مشكلة ومتابعة الرد", "الشكاوى والردود", "صندوق الدعم للموظفين"]
+  },
+  "conflicts": [],
+  "options": [
+    {
+      "key": "reopen-days",
+      "label": "Reopening a closed ticket",
+      "question": "For how long after a ticket is closed does a reply from the user open it again?",
+      "choices": ["7", "30", "always"],
+      "choiceLabels": { "7": "7 days", "30": "30 days", "always": "Any time" },
+      "default": "7",
+      "env": "SUPPORT_TICKETS_REOPEN_DAYS",
+      "structural": false,
+      "reversible": true
+    },
+    {
+      "key": "auto-close-days",
+      "label": "Closing answered tickets by itself",
+      "question": "After how many days without an answer from the user is an answered ticket closed?",
+      "choices": ["0", "3", "7", "14"],
+      "choiceLabels": { "0": "Never", "3": "After 3 days", "7": "After 7 days", "14": "After 14 days" },
+      "default": "7",
+      "env": "SUPPORT_TICKETS_AUTO_CLOSE_DAYS",
+      "structural": false,
+      "reversible": true
+    }
+  ],
+  "integrations": [
+    "notifications: staff are told about a new ticket and a user's reply, the user about support's reply or closing",
+    "bookings: a ticket may point to the sender's booking (link)"
+  ],
+  "depends": ["identity"],
+  "env": [
+    { "key": "SUPPORT_TICKETS_REOPEN_DAYS", "default": "7", "description": "Days after closing in which a reply reopens the ticket: 7, 30 or always." },
+    { "key": "SUPPORT_TICKETS_AUTO_CLOSE_DAYS", "default": "7", "description": "Days without the user's answer before an answered ticket closes: 3, 7 or 14, 0 = never." }
+  ],
+  "routes": [
+    "GET  /api/v1/client/support-tickets/form client.support-tickets.form (categories and limits)",
+    "GET  /api/v1/client/support-tickets client.support-tickets.index",
+    "POST /api/v1/client/support-tickets client.support-tickets.store",
+    "GET  /api/v1/client/support-tickets/{ticket} client.support-tickets.show",
+    "POST /api/v1/client/support-tickets/{ticket}/replies client.support-tickets.reply",
+    "POST /api/v1/client/support-tickets/{ticket}/close client.support-tickets.close",
+    "GET  /api/v1/admin/support-tickets admin.support-tickets.index",
+    "GET  /api/v1/admin/support-tickets/assignees admin.support-tickets.assignees",
+    "GET  /api/v1/admin/support-tickets/{ticket} admin.support-tickets.show",
+    "PUT  /api/v1/admin/support-tickets/{ticket} admin.support-tickets.update",
+    "POST /api/v1/admin/support-tickets/{ticket}/replies admin.support-tickets.reply",
+    "POST /api/v1/admin/support-tickets/{ticket}/notes admin.support-tickets.note",
+    "POST /api/v1/admin/support-tickets/{ticket}/assign admin.support-tickets.assign",
+    "POST /api/v1/admin/support-tickets/{ticket}/close admin.support-tickets.close",
+    "POST /api/v1/admin/support-tickets/{ticket}/reopen admin.support-tickets.reopen",
+    "GET  /api/v1/admin/support-ticket-categories admin.support-ticket-categories.index",
+    "POST /api/v1/admin/support-ticket-categories admin.support-ticket-categories.store",
+    "PUT  /api/v1/admin/support-ticket-categories/{category} admin.support-ticket-categories.update",
+    "DELETE /api/v1/admin/support-ticket-categories/{category} admin.support-ticket-categories.destroy"
+  ],
+  "commands": ["support-tickets:auto-close"]
+}

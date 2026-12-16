@@ -1,0 +1,32 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "php",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard-migrations.php"
+            ]
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "php",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/hooks/format-php.php"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

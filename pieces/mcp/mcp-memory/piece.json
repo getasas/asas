@@ -1,0 +1,30 @@
+{
+    "name": "mcp-memory",
+    "title": { "en": "Shared memory", "ar": "الذاكرة المشتركة" },
+    "kind": "mcp",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "A shared project memory for the agent (Mem0).",
+    "description": "The Mem0 remote MCP server. The agent searches what was saved about the project in earlier sessions, and saves a new note only when the user asks. The developer signs in with a Mem0 account in the browser; no key is stored.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": true,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-memory"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to Mem0 in the browser from /mcp in Claude Code."
+    }
+}

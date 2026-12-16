@@ -1,0 +1,46 @@
+{
+    "name": "subscriptions",
+    "title": { "en": "Subscriptions", "ar": "الاشتراكات" },
+    "version": "0.3.0",
+    "group": "Money",
+    "description": "Plans and subscriptions: an admin API for plans (Arabic and English name, price before VAT, monthly, yearly or N days, trial days, active or archived, a feature list, an optional commission percent) and a public list of active ones; a subscriber (a user, a provider, or both) with one status machine (trialing, active, past due with grace days, cancelled to the end of the paid period, expired); manual renewal (a new payment each period, with a reminder) or automatic renewal with a saved card; a plan change at the next renewal; a price snapshot so editing a plan never changes what a subscriber pays; each period is a platform sale with VAT per line, posted through payments; events for started, renewed, past due, cancelled and expired. With bookings installed, a plan can set the platform's commission for its providers. Needs payments (automatic renewal needs payments saved cards).",
+    "summary": "Customers or providers subscribe to paid plans that renew each month, year or period.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["subscriptions", "plans", "pricing plans", "monthly or yearly plan", "free trial", "recurring payment", "automatic renewal", "subscription renewal", "cancel subscription", "upgrade or downgrade plan", "plan features and limits", "provider subscription plans", "lower commission for subscribers"],
+        "ar": ["اشتراكات", "الاشتراك", "باقات", "الباقات", "باقة شهرية أو سنوية", "فترة تجريبية مجانية", "دفع متكرر", "التجديد التلقائي", "تجديد الاشتراك", "إلغاء الاشتراك", "ترقية الباقة أو تخفيضها", "مميزات الباقة وحدودها", "باقات اشتراك مقدمي الخدمة", "عمولة أقل للمشتركين"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "subscribers", "label": "Who subscribes", "question": "Who subscribes: customer accounts (users), providers (their owner pays), or both? Auto means providers when the providers module is installed, else users.", "choices": ["auto", "users", "providers", "both"], "choiceLabels": { "auto": "Chosen automatically", "users": "Customers", "providers": "Providers", "both": "Customers and providers" }, "default": "auto", "env": "SUBSCRIPTIONS_SUBSCRIBERS", "structural": false, "reversible": true },
+        { "key": "renewal", "label": "How subscriptions renew", "question": "How does a subscription renew: the subscriber pays each period by hand with a reminder (manual), or the saved card is charged automatically (auto, needs payments saved-cards=on and the customer's agreement)?", "choices": ["manual", "auto"], "choiceLabels": { "manual": "Subscriber pays each time", "auto": "Card charged automatically" }, "default": "manual", "env": "SUBSCRIPTIONS_RENEWAL", "structural": false, "reversible": true, "legal": true },
+        { "key": "grace-days", "label": "Days kept after missed payment", "question": "How many days does a subscriber keep the plan after a period ended unpaid, before the subscription expires?", "choices": ["0", "3", "7", "14"], "default": "7", "env": "SUBSCRIPTIONS_GRACE_DAYS", "structural": false, "reversible": true },
+        { "key": "retry-days", "label": "Retry days after failed charge", "question": "After a failed automatic charge, how many days later is each retry (comma separated; retries stop when the grace days end)?", "choices": ["1,3,5", "1,3", "2,5"], "default": "1,3,5", "env": "SUBSCRIPTIONS_RETRY_DAYS", "structural": false, "reversible": true },
+        { "key": "trial", "label": "Free trial", "question": "Is a plan's free trial given once per subscriber (once), once per subscriber and plan (per-plan), or never (off)? A trial needs no card.", "choices": ["once", "per-plan", "off"], "choiceLabels": { "once": "Once per subscriber", "per-plan": "Once per plan", "off": "No free trial" }, "default": "once", "env": "SUBSCRIPTIONS_TRIAL", "structural": false, "reversible": true },
+        { "key": "reminder-days", "label": "Reminder days before renewal", "question": "How many days before a period ends is the subscriber reminded (comma separated, each sent once)? Needs notifications.", "choices": ["7,1", "3", "7,3,1"], "default": "7,1", "env": "SUBSCRIPTIONS_REMINDER_DAYS", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "payments: every period is a payment (a platform sale, VAT per line, no split); automatic renewal charges a saved card (payments option saved-cards=on, legal weight, the gateway driver must pass the sandbox and be listed in PAYMENTS_TESTED as <driver>:charge_saved)",
+        "providers: with subscribers=providers or both, a provider subscribes through its owner",
+        "bookings: link (copied in when both are installed) that makes the commission of an online booking the provider's plan percent, else the bookings rate",
+        "notifications: started, renewed, past due, cancelled, expired and the ending reminder (without it nothing is sent)"
+    ],
+    "depends": ["identity", "ledger", "payments"],
+    "env": [
+        { "key": "SUBSCRIPTIONS_SUBSCRIBERS", "default": "auto", "description": "auto | users | providers | both" },
+        { "key": "SUBSCRIPTIONS_RENEWAL", "default": "manual", "description": "manual | auto (auto needs PAYMENTS_SAVED_CARDS=on)" },
+        { "key": "SUBSCRIPTIONS_GRACE_DAYS", "default": "7", "description": "Days of access after a period ended unpaid" },
+        { "key": "SUBSCRIPTIONS_RETRY_DAYS", "default": "1,3,5", "description": "Days after each failed automatic charge to try again" },
+        { "key": "SUBSCRIPTIONS_TRIAL", "default": "once", "description": "once | per-plan | off" },
+        { "key": "SUBSCRIPTIONS_REMINDER_DAYS", "default": "7,1", "description": "Days before the end of a period to remind the subscriber" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/plans                                   client.plans.index (public, active plans)",
+        "GET|POST /api/v1/client/subscriptions, GET /{subscription}   client.subscriptions.index, store, show",
+        "POST /api/v1/client/subscriptions/{subscription}/pay|cancel|resume|change-plan   client.subscriptions.pay, cancel, resume, change-plan",
+        "GET|POST /api/v1/admin/subscription-plans, GET|PUT /{plan}   admin.subscription-plans.index, store, show, update (rbac.auto)",
+        "GET /api/v1/admin/subscriptions, /{subscription}; POST /{subscription}/cancel   admin.subscriptions.index, show, cancel (rbac.auto)"
+    ],
+    "commands": ["subscriptions:renew", "subscriptions:remind"]
+}

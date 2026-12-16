@@ -1,0 +1,30 @@
+{
+    "name": "mcp-sentry",
+    "title": { "en": "Sentry", "ar": "Sentry" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Sentry: the agent reads production errors and their traces.",
+    "description": "Sentry's remote MCP server. The agent reads issues, events and traces of the project's errors. The developer signs in with a Sentry account in the browser; no key is stored.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-sentry"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "The developer signs in to Sentry in the browser (OAuth) from /mcp in Claude Code."
+    }
+}

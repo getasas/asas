@@ -1,0 +1,33 @@
+{
+    "name": "ai-gitship-bash",
+    "title": { "en": "Ship command (bash)", "ar": "أمر التسليم (bash)" },
+    "kind": "ai",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "AI workflow",
+    "summary": "The agent ends a task with the ready-to-run ship command (bash delivery tool).",
+    "description": "Tells the agent how delivery works with the bash gitship tool: it ends a finished task with the ship command for the user and never runs it itself. Use it in place of ai-gitship when the project has gitship-bash.",
+    "depends": [
+        "ai-git",
+        "gitship-bash"
+    ],
+    "conflicts": [
+        "ai-gitship"
+    ],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": [
+            "ship-message"
+        ],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

@@ -1,0 +1,46 @@
+{
+    "name": "chat",
+    "title": { "en": "Chat", "ar": "المحادثات" },
+    "version": "0.3.0",
+    "group": "Marketplace",
+    "description": "Chat inside a record: one conversation per booking, order or any model, between the customer and the provider's team. The record's module says who takes part (a small contract); messages with optional attachments (Media), read state per person, unread counts, edit and delete windows, polling with a cursor and a change feed (no realtime), closing after the record ends, a notification on a new message (private by default), a rate limit, admin read and hide. Link with bookings included. No chat with the admin, no group chat, no voice or video.",
+    "summary": "Customers and the provider's team message each other about a booking or order.",
+    "status": "ready",
+    "covers": {
+        "en": ["chat", "messages between customer and provider", "conversation on a booking", "chat on an order", "send a message about a booking", "message attachments", "unread messages badge", "admin moderates chat messages"],
+        "ar": ["محادثة", "الدردشة", "رسائل بين العميل ومقدم الخدمة", "محادثة على الحجز", "محادثة على الطلب", "إرسال رسالة بخصوص الحجز", "مرفقات الرسائل", "عدد الرسائل غير المقروءة", "إدارة المحادثات وإخفاء الرسائل"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "notify", "label": "New message notification", "question": "What does the notification for a new message say: only that there is a new message on the record (private), the first 80 characters of the text (preview), or no notification (off)? Needs notifications.", "choices": ["private", "preview", "off"], "choiceLabels": { "private": "Says a message arrived", "preview": "Shows the first words", "off": "No notification" }, "default": "private", "env": "CHAT_NOTIFY", "structural": false, "reversible": true },
+        { "key": "edit-window-minutes", "label": "Minutes to edit a message", "question": "For how many minutes after sending may a person edit or delete their own message (0 = never)?", "choices": ["0", "5", "15", "60"], "default": "15", "env": "CHAT_EDIT_WINDOW_MINUTES", "structural": false, "reversible": true },
+        { "key": "close-after-hours", "label": "Hours until chat closes", "question": "How many hours after the record ends (a booking completed or cancelled) does its conversation become read-only (0 = it never closes)?", "choices": ["0", "24", "72", "168"], "default": "72", "env": "CHAT_CLOSE_AFTER_HOURS", "structural": false, "reversible": true },
+        { "key": "attachments", "label": "Images and files in messages", "question": "May a message carry attachments (images and PDF files)?", "choices": ["on", "off"], "choiceLabels": { "on": "On", "off": "Off" }, "default": "on", "env": "CHAT_ATTACHMENTS", "structural": false, "reversible": true },
+        { "key": "rate-limit-per-minute", "label": "Messages allowed per minute", "question": "How many messages may one person send per minute?", "choices": ["10", "30", "60"], "default": "30", "env": "CHAT_RATE_LIMIT_PER_MINUTE", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "bookings: a booking is a chat record through links/bookings (the customer and every current member of the provider take part; no chat while the booking awaits payment; read-only after close-after-hours once it is completed, cancelled, rejected or no-show)",
+        "notifications: a new message notifies the other participants (inbox, and push when notifications push is on); without it nothing is sent",
+        "another record (an order, a ticket): implement Modules\\Chat\\Contracts\\ChatRecord and register it with Chat::register('<morph alias>', <class>) in that module's provider",
+        "audit: an admin hiding or showing a message is written to the audit log",
+        "reports (link, owned by reports): a user who blocked another, or was blocked, cannot message them (a neutral refusal), and messages can be reported; through Chat::guardSend and Chat::filterRecipients, which do nothing when nothing is registered"
+    ],
+    "depends": ["identity"],
+    "env": [
+        { "key": "CHAT_NOTIFY", "default": "private", "description": "private | preview | off: what the new-message notification shows" },
+        { "key": "CHAT_EDIT_WINDOW_MINUTES", "default": "15", "description": "Minutes in which the sender may edit or delete a message, 0 = never" },
+        { "key": "CHAT_CLOSE_AFTER_HOURS", "default": "72", "description": "Hours after the record ends when the conversation turns read-only, 0 = never closes" },
+        { "key": "CHAT_ATTACHMENTS", "default": "on", "description": "on | off: attachments in messages" },
+        { "key": "CHAT_RATE_LIMIT_PER_MINUTE", "default": "30", "description": "Messages one person may send per minute" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/chat/threads, /unread                    client.chat.index, unread (my conversations with unread counts; the badge number)",
+        "GET  /api/v1/client/chat/{type}/{id}                         client.chat.show (the record's conversation: closed or not, my unread; {type} is the record's morph alias, for example booking)",
+        "GET|POST /api/v1/client/chat/{type}/{id}/messages            client.chat.messages (after_id, before_id, updated_since, limit), client.chat.send (body, attachments[])",
+        "PUT|DELETE /api/v1/client/chat/{type}/{id}/messages/{message}  client.chat.update, destroy (own message, inside the edit window)",
+        "POST /api/v1/client/chat/{type}/{id}/read                    client.chat.read (message_id optional)",
+        "GET  /api/v1/admin/chat/threads, /threads/{thread}/messages  admin.chat.threads.index, threads.messages (rbac.auto)",
+        "POST /api/v1/admin/chat/messages/{message}/hide, /unhide      admin.chat.messages.hide, unhide (rbac.auto)"
+    ],
+    "commands": []
+}

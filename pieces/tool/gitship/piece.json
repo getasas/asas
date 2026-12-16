@@ -1,0 +1,46 @@
+{
+    "name": "gitship",
+    "title": { "en": "Ship helper (PowerShell)", "ar": "أداة التسليم (PowerShell)" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "Git and delivery",
+    "summary": "A small PowerShell helper to push a branch, open a merge request on GitLab and send only backend/ to the client.",
+    "description": "gitship/ship.ps1 with ship, cancel, stop and ship-client, and its settings in .gitship.json, plus .vscode/settings.json (a VS Code terminal that loads ship.ps1). PowerShell and GitLab.",
+    "depends": [
+        "git-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [
+        "gitship/README.md",
+        "gitship/ship.ps1",
+        ".gitship.json",
+        ".vscode/settings.json"
+    ],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [
+            "ship",
+            "ship-client",
+            "cancel",
+            "stop"
+        ],
+        "paths": [
+            "gitship/",
+            "gitship/README.md",
+            "gitship/ship.ps1",
+            ".gitship.json",
+            ".vscode/settings.json"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [
+            "powershell"
+        ],
+        "secrets": []
+    }
+}

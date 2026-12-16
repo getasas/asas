@@ -1,0 +1,46 @@
+# Runs Pint, composer audit and the test suite (sqlite in memory) on merge requests and on the two deploy
+# branches ({{STAGING_BRANCH}} and {{PRODUCTION_BRANCH}}; keep them equal to the branches the servers deploy from).
+# It never deploys: a deploy is a manual run on the server after the pipeline is green.
+
+stages:
+  - quality
+  - test
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == "{{STAGING_BRANCH}}" || $CI_COMMIT_BRANCH == "{{PRODUCTION_BRANCH}}"
+
+default:
+  image: php:8.4-cli
+  cache:
+    key:
+      files:
+        - composer.lock
+    paths:
+      - vendor/
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git unzip libzip-dev libicu-dev libpng-dev libonig-dev libxml2-dev libsqlite3-dev > /dev/null
+    - docker-php-ext-install -j"$(nproc)" pdo_sqlite zip intl gd mbstring bcmath pcntl exif > /dev/null
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - composer install --no-interaction --prefer-dist --no-progress
+
+pint:
+  stage: quality
+  script:
+    - vendor/bin/pint --test
+
+composer-audit:
+  stage: quality
+  script:
+    - composer audit --locked
+
+phpunit:
+  stage: test
+  variables:
+    APP_ENV: testing
+    # Test-only values, never used outside CI.
+    APP_KEY: "base64:Y2ktdGVzdC1vbmx5LWtleS0zMmJ5dGVzLWxvbmctISE="
+    JWT_SECRET: "ci-test-only-jwt-secret-not-for-real-use-0123456789abcdef"
+  script:
+    - php artisan test

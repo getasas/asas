@@ -1,0 +1,33 @@
+{
+    "name": "ci-github",
+    "title": { "en": "GitHub CI", "ar": "التكامل المستمر في GitHub" },
+    "kind": "tool",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "CI and deploy",
+    "summary": "GitHub Actions: formatting, dependency audit and the tests on every pull request.",
+    "description": "backend/.github/workflows/ci.yml: Pint, composer audit and the test suite on sqlite, on pull requests and on the two deploy branches. It never deploys. Use it in place of ci-gitlab when the client repository is on GitHub.",
+    "depends": [
+        "git-core"
+    ],
+    "conflicts": [
+        "ci-gitlab"
+    ],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": [
+            ".github/workflows/ci.yml",
+            "backend/.github/workflows/ci.yml"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": []
+    }
+}

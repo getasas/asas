@@ -1,0 +1,12 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(ship*)",
+      "Bash(ship-client*)",
+      "Bash(. ./gitship/ship.sh*)",
+      "Bash(. gitship/ship.sh*)",
+      "Bash(source ./gitship/ship.sh*)",
+      "Bash(source gitship/ship.sh*)"
+    ]
+  }
+}

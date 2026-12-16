@@ -1,0 +1,14 @@
+{
+    "mcpServers": {
+        "laravel-boost": {
+            "command": "php",
+            "args": [
+                "${CLAUDE_PROJECT_DIR:-.}/backend/artisan",
+                "boost:mcp"
+            ],
+            "env": {
+                "BOOST_RULES_ENABLED": "false"
+            }
+        }
+    }
+}

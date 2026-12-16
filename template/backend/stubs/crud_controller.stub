@@ -1,0 +1,30 @@
+<?php
+
+declare(strict_types=1);
+
+namespace {{ controllerNamespace }};
+
+use App\Core\Controller\BaseCRUDController;
+use {{ requestNamespace }}\{{ modelName }}Request;
+use App\Models\{{ modelName }};
+use {{ serviceNamespace }}\{{ modelName }}Service;
+
+/**
+ * Admin {{ modelName }} management — config-driven, zero method declarations.
+ *
+ * @package {{ controllerNamespace }}
+ */
+class {{ modelName }}Controller extends BaseCRUDController
+{
+    public function __construct({{ modelName }}Service $service)
+    {
+        parent::__construct([
+            'service'       => $service,
+            'model'         => {{ modelName }}::class,
+            'with'          => ['translations'],
+            'load'          => ['translations'],
+            'storeRequest'  => {{ modelName }}Request::class,
+            'updateRequest' => {{ modelName }}Request::class,
+        ]);
+    }
+}

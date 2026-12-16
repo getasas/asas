@@ -1,0 +1,30 @@
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/settings.json
+*~
+*.tmp.*
+
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+auth.json
+
+# Local only: never committed
+.docs/private/
+.claude/settings.local.json
+.mcp.local.json
+
+# Dependencies and build output
+vendor/
+node_modules/
+.phpunit.result.cache
+.phpunit.cache/
+
+# Logs
+*.log

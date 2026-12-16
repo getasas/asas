@@ -1,0 +1,30 @@
+{
+    "name": "mcp-github",
+    "title": { "en": "GitHub", "ar": "GitHub" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "GitHub: the agent reads pull requests, issues and CI runs, read-only.",
+    "description": "GitHub's remote MCP server at its read-only address. The agent reads repositories, pull requests, issues and workflow runs. The developer supplies a personal access token in the environment variable GITHUB_PAT.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-github"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": ["GITHUB_PAT"],
+        "suppliedBy": {"GITHUB_PAT": "developer"},
+        "signIn": "none"
+    }
+}

@@ -1,0 +1,19 @@
+{
+    "name": "kit/shipping",
+    "description": "Shipping zones (translated, per country, delivering to cities): admin CRUD and seeder. Depends on geo-city.",
+    "version": "0.3.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Shipping\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Shipping\\ShippingServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

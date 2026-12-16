@@ -1,0 +1,25 @@
+{
+    "name": "audit",
+    "title": { "en": "Change history", "ar": "سجل التغييرات" },
+    "version": "0.2.0",
+    "group": "Admin and system",
+    "description": "Audit trail: stores model changes (old and new values), deletions and admin actions in audit_logs, with an admin listing and a retention command.",
+    "summary": "Keeps a record of who changed or deleted what, for admins to look back on.",
+    "status": "ready",
+    "covers": {
+        "en": ["log of admin actions", "who changed what and when", "audit trail"],
+        "ar": ["سجل عمليات المشرفين", "من قام بالتعديل ومتى", "سجل التدقيق"]
+    },
+    "conflicts": [],
+    "options": [],
+    "integrations": [],
+    "depends": ["identity"],
+    "env": [
+        { "key": "AUDIT_ENABLED", "default": "true", "description": "Set to false to stop writing audit logs (for example during bulk imports)" },
+        { "key": "AUDIT_RETENTION_DAYS", "default": "90", "description": "Days kept by php artisan audit:prune" }
+    ],
+    "routes": [
+        "GET  /api/v1/admin/audit-logs                   admin.audit-logs.index (rbac.auto)"
+    ],
+    "commands": ["audit:prune"]
+}

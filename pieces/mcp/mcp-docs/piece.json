@@ -1,0 +1,30 @@
+{
+    "name": "mcp-docs",
+    "title": { "en": "Library docs", "ar": "وثائق المكتبات" },
+    "kind": "mcp",
+    "version": "0.1.0",
+    "status": "ready",
+    "group": "MCP servers",
+    "summary": "Current library documentation for the agent (Context7).",
+    "description": "The Context7 remote MCP server. The agent looks up the current documentation of a library before it writes code against it. It works without a key; a free key raises the rate limit and is kept in the developer's own local entry.",
+    "depends": [
+        "ai-core"
+    ],
+    "conflicts": [],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": ["mcp-docs"],
+        "skills": [],
+        "agents": [],
+        "commands": [],
+        "paths": []
+    },
+    "options": [],
+    "requires": {
+        "machine": [],
+        "secrets": [],
+        "suppliedBy": {},
+        "signIn": "none"
+    }
+}

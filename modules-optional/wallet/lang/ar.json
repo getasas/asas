@@ -1,0 +1,10 @@
+{
+    "Amount": "المبلغ",
+    "Direction": "نوع العملية",
+    "Insufficient wallet balance.": "رصيد المحفظة غير كافٍ.",
+    "Reason": "السبب",
+    "The amount is not valid for the wallet currency.": "المبلغ غير صالح لعملة المحفظة.",
+    "The wallet balance limit would be exceeded.": "ستتجاوز هذه العملية الحد الأعلى لرصيد المحفظة.",
+    "This reference was already used for a different transaction.": "سبق استخدام هذا المرجع لعملية أخرى.",
+    "Wallet adjusted.": "تم تعديل رصيد المحفظة بنجاح."
+}

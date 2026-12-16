@@ -1,0 +1,19 @@
+{
+  "remote": "{{REMOTE}}",
+  "baseBranch": "{{BASE_BRANCH}}",
+  "createMergeRequest": true,
+  "mrTargetBranch": "{{BASE_BRANCH}}",
+  "appFolder": "backend",
+  "clientRemote": "{{CLIENT_REMOTE}}",
+  "clientBranch": "{{STAGING_BRANCH}}",
+  "stagingBranch": "{{STAGING_BRANCH}}",
+  "productionBranch": "{{PRODUCTION_BRANCH}}",
+  "clientForbidden": [
+    ".claude",
+    ".docs",
+    ".env",
+    ".gitship.json",
+    "CLAUDE.md",
+    "gitship"
+  ]
+}

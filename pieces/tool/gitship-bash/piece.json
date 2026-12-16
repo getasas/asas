@@ -1,0 +1,43 @@
+{
+    "name": "gitship-bash",
+    "title": { "en": "Ship helper (bash)", "ar": "أداة التسليم (bash)" },
+    "kind": "tool",
+    "version": "0.2.0",
+    "status": "ready",
+    "group": "Git and delivery",
+    "summary": "A small bash helper to push a branch, open a merge request on GitLab and send only backend/ to the client.",
+    "description": "gitship/ship.sh with ship, cancel, stop and ship-client, and its settings in .gitship.json. Bash or zsh (Mac, Linux, Git Bash) and GitLab. Use it in place of gitship when the team does not work in PowerShell.",
+    "depends": [
+        "git-core"
+    ],
+    "conflicts": [
+        "gitship"
+    ],
+    "legal": false,
+    "template": [],
+    "provides": {
+        "rules": [],
+        "skills": [],
+        "agents": [],
+        "commands": [
+            "ship",
+            "ship-client",
+            "cancel",
+            "stop"
+        ],
+        "paths": [
+            "gitship/",
+            "gitship/README.md",
+            "gitship/ship.sh",
+            ".gitship.json"
+        ]
+    },
+    "options": [],
+    "requires": {
+        "machine": [
+            "bash or zsh",
+            "git with the subtree command"
+        ],
+        "secrets": []
+    }
+}

@@ -1,0 +1,55 @@
+{
+    "name": "bookings",
+    "title": { "en": "Bookings", "ar": "الحجوزات" },
+    "version": "0.5.0",
+    "group": "Marketplace",
+    "description": "Bookings with time slots: a provider's bookable services (duration, price before VAT), weekly hours with breaks and days off, computed slots, no double booking (locked under a transaction), one status machine (requested, accepted, rejected, cancelled, started, completed, no-show), optional online payment (slot held while paying, captured on accept, voided or refunded on reject or cancel), cancel window, reminders, events for reviews and loyalty. Needs providers.",
+    "summary": "Customers book a time with a provider; the provider accepts or rejects.",
+    "status": "ready",
+    "queue": true,
+    "covers": {
+        "en": ["bookings", "appointments", "book an appointment", "time slots", "slots and working hours", "salon bookings", "consultations", "booking requests accepted or rejected by the provider", "cancel a booking", "booking reminders"],
+        "ar": ["حجز", "الحجوزات", "حجز موعد", "المواعيد", "مواعيد الحجز", "ساعات العمل والمواعيد المتاحة", "حجوزات الصالون", "الاستشارات", "قبول الحجز أو رفضه من مقدم الخدمة", "إلغاء الحجز", "تذكير بالموعد"]
+    },
+    "conflicts": [],
+    "options": [
+        { "key": "payment", "label": "How bookings are paid", "question": "How is a booking paid: not at all (none), at the venue (at-venue), or online when the customer books (online, needs the payments module; the slot is held while paying)?", "choices": ["at-venue", "none", "online"], "choiceLabels": { "at-venue": "At the venue", "none": "Not paid in the app", "online": "Online when booking" }, "default": "at-venue", "env": "BOOKINGS_PAYMENT", "structural": false, "reversible": true },
+        { "key": "accept", "label": "How bookings are accepted", "question": "Does the provider accept or reject each booking (manual), or is every booking accepted at once (auto)?", "choices": ["manual", "auto"], "choiceLabels": { "manual": "Provider accepts each", "auto": "Accepted at once" }, "default": "manual", "env": "BOOKINGS_ACCEPT", "structural": false, "reversible": true },
+        { "key": "slot-step", "label": "Minutes between booking times", "question": "Every how many minutes does a booking slot start (30 means 09:00, 09:30, 10:00)?", "choices": ["15", "30", "60"], "default": "30", "env": "BOOKINGS_SLOT_STEP", "structural": false, "reversible": true },
+        { "key": "cancel-free-hours", "label": "Hours to cancel for free", "question": "Up to how many hours before the start can a customer cancel an accepted booking (before acceptance it is always free)?", "choices": ["0", "2", "12", "24", "48"], "default": "24", "env": "BOOKINGS_CANCEL_FREE_HOURS", "structural": false, "reversible": true },
+        { "key": "reminder-hours", "label": "Reminder hours before start", "question": "How many hours before the start is the customer reminded (0 = no reminder)? Needs notifications.", "choices": ["0", "2", "12", "24"], "default": "24", "env": "BOOKINGS_REMINDER_HOURS", "structural": false, "reversible": true },
+        { "key": "start-early-minutes", "label": "Minutes to start early", "question": "How many minutes before the start time may the provider press Start (a customer who arrives early)? Complete is never allowed before the start time.", "choices": ["0", "15", "30", "60"], "default": "30", "env": "BOOKINGS_START_EARLY_MINUTES", "structural": false, "reversible": true },
+        { "key": "commission-percent", "label": "Platform commission percent", "question": "What percent of the price before VAT does the platform take as commission on an online booking (the VAT on the commission comes out of the provider's share)? It is recorded and paid out only with payments.split=on; with split off nothing is recorded.", "choices": ["0", "1", "2", "3", "5", "10", "15", "20"], "default": "0", "env": "BOOKINGS_COMMISSION_PERCENT", "structural": false, "reversible": true },
+        { "key": "late-payment", "label": "When a payment comes late", "question": "Online payment only: when a payment succeeds after its booking was cancelled for want of payment, is the booking brought back when its slot is still free (restore, refunded otherwise) or always refunded (refund)?", "choices": ["restore", "refund"], "choiceLabels": { "restore": "Bring the booking back", "refund": "Always refund" }, "default": "restore", "env": "BOOKINGS_LATE_PAYMENT", "structural": false, "reversible": true }
+    ],
+    "integrations": [
+        "payments: option payment=online (authorize or pay at booking, capture on accept, void or refund on reject or cancel; with PAYMENTS_SPLIT=on the provider's gateway destination gets its part). The app refuses to boot with online and no payments module",
+        "notifications: the request, acceptance, rejection and cancellation messages and the reminder (without it nothing is sent)",
+        "offers (or any module that binds ServicePricing): lowers a service price when the booking is made; VAT per line on the discounted price, commission on the discounted net",
+        "categories: a service may carry a category_id (no foreign key; the module works without categories)"
+    ],
+    "depends": ["providers"],
+    "env": [
+        { "key": "BOOKINGS_PAYMENT", "default": "at-venue", "description": "none | at-venue | online (online needs payments)" },
+        { "key": "BOOKINGS_ACCEPT", "default": "manual", "description": "manual | auto" },
+        { "key": "BOOKINGS_SLOT_STEP", "default": "30", "description": "Minutes between slot starts" },
+        { "key": "BOOKINGS_CANCEL_FREE_HOURS", "default": "24", "description": "Hours before the start up to which the customer cancels an accepted booking" },
+        { "key": "BOOKINGS_REMINDER_HOURS", "default": "24", "description": "Hours before the start of the reminder, 0 = off" },
+        { "key": "BOOKINGS_START_EARLY_MINUTES", "default": "30", "description": "Minutes before the start time from which the provider may press Start" },
+        { "key": "BOOKINGS_COMMISSION_PERCENT", "default": "0", "description": "Platform commission in percent of the price before VAT (online bookings, payments split on)" },
+        { "key": "BOOKINGS_LATE_PAYMENT", "default": "restore", "description": "restore | refund: a payment that succeeds after its booking was cancelled for want of payment" },
+        { "key": "BOOKINGS_TIMEZONE", "default": "Asia/Riyadh", "description": "Wall clock of working hours; times are stored in UTC" }
+    ],
+    "routes": [
+        "GET  /api/v1/client/bookings/services?provider_id=                client.bookings.services",
+        "GET  /api/v1/client/bookings/slots?provider_id=&date=&service_ids[]= client.bookings.slots",
+        "GET|POST /api/v1/client/bookings, GET /{booking}, POST /{booking}/cancel  client.bookings.index, store, show, cancel",
+        "GET|POST /api/v1/provider/{provider}/booking-services, PUT|DELETE /{service}   provider.booking-services.* (bookings.manage)",
+        "GET|PUT /api/v1/provider/{provider}/booking-schedule              provider.booking-schedule.show, update (bookings.manage)",
+        "GET /api/v1/provider/{provider}/bookings, /{booking}               provider.bookings.index, show (work.bookings)",
+        "POST /api/v1/provider/{provider}/bookings/{booking}/accept         provider.bookings.accept (work.new)",
+        "POST /api/v1/provider/{provider}/bookings/{booking}/reject|cancel|start|complete|no-show   provider.bookings.* (work.bookings)",
+        "GET  /api/v1/admin/bookings, /{booking}; POST /{booking}/cancel     admin.bookings.index, show, cancel (rbac.auto)"
+    ],
+    "commands": ["bookings:sync-payments", "bookings:remind"]
+}

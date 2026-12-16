@@ -1,0 +1,19 @@
+{
+    "name": "kit/favorites",
+    "description": "Favorites: a user saves or follows items (a provider, a product); other modules and the project register what can be saved.",
+    "version": "0.1.0",
+    "autoload": {
+        "psr-4": {
+            "Modules\\Favorites\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "Modules\\Favorites\\FavoritesServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

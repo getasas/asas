@@ -1,0 +1,27 @@
+{
+    "name": "full",
+    "description": "Everything the kit ships beside the backend: AI rules, skills, agents and hooks, docs, git delivery, CI and deploy.",
+    "pieces": [
+        "ai-core",
+        "ai-git",
+        "ai-gitship",
+        "ai-council",
+        "ai-laravel",
+        "ai-scaffolds",
+        "ai-api-handoff",
+        "ai-review-agents",
+        "ai-hooks",
+        "ai-deploy",
+        "ai-project-ops",
+        "docs-core",
+        "docs-handoffs",
+        "docs-modules",
+        "git-core",
+        "gitship",
+        "git-hooks",
+        "ci-gitlab",
+        "deploy",
+        "queue-worker",
+        "local-mysql"
+    ]
+}
